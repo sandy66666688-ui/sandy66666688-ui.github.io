@@ -24,7 +24,7 @@
   const playback = hero.querySelector('.showcase-playback');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const projects = cards.map(card => {
-    const summary = [...document.querySelectorAll('.portfolio-card')].find(item => item.querySelector('h4 a')?.getAttribute('href') === card.getAttribute('href'));
+    const summary = [...document.querySelectorAll('.portfolio-card')].find(item => item.querySelector('.portfolio-card-link')?.getAttribute('href') === card.getAttribute('href'));
     return {
       id: card.dataset.project,
       name: card.dataset.projectName,
