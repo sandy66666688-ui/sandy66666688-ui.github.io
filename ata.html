@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATA · 跨端 AI 日程工具 — 杨博语</title>
+  <base href="assets/ata-case/docs/ata-project-preview/">
+  <link rel="stylesheet" href="../../../../ata-case.css?v=20261201-cover-type">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    img { display: block; }
+    [hidden] { display: none !important; }
+
+    .long-page {
+      overflow-x: clip;
+      --side-gutter: clamp(16px, 7vw, 112px);
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr) min(1440px, calc(100% - 2 * var(--side-gutter))) minmax(0, 1fr);
+    }
+    .artboard { grid-area: 1 / 2; min-width: 0; }
+    .art { width: 100%; height: auto; }
+    .screen-reader {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+  <link rel="stylesheet" href="devices.css?v=20261128-layout">
+  <meta name="ata-ios-reference" content="a18a2d01e3dde947735c2de236ec4930049fd455">
+  <link rel="stylesheet" href="../../../../project-footer.css?v=20261128-1">
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body id="top">
+  <nav class="ata-nav" aria-label="ATA 项目章节">
+    <div class="ata-nav-links">
+      <a href="/#work">← 全部作品</a>
+      <a href="/ata#introduction" aria-current="location">项目介绍</a>
+      <a href="/ata#users">用户与需求</a>
+      <a href="/ata#research">体验地图</a>
+      <a href="/ata#strategy">设计策略</a>
+      <a href="/ata#devices">交互演示</a>
+      <a href="/ata#rules">意图规则</a>
+    </div>
+    <button type="button" id="reading-zoom" aria-pressed="false" aria-label="放大阅读" title="放大阅读" aria-controls="ata-reading-viewport">
+      <svg class="zoom-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+      <svg class="zoom-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5"/></svg>
+    </button>
+  </nav>
+  <div class="ata-reading-viewport" id="ata-reading-viewport">
+  <main class="long-page" aria-labelledby="page-title">
+    <div class="artboard">
+    <h1 id="page-title" class="screen-reader">ATA 跨端 AI 日程工具 · 作品集</h1>
+    <section class="ata-cover" id="introduction" aria-label="ATA 项目封面">
+      <div class="ata-cover-sky" aria-hidden="true"></div>
+      <div class="ata-cover-artwork" aria-hidden="true">
+        <img src="assets/art-00000.webp" width="1440" height="2550" alt="" fetchpriority="high">
+      </div>
+      <h2 class="ata-cover-introduction" data-node-id="2000:8096">2人独立团队开发：<br>Ata——跨端AI应用todo产品设计</h2>
+      <div class="ata-cover-masthead" data-node-id="2000:8119">
+        <img src="assets/cover/layer-icon.svg" alt="" width="17" height="17">
+        <span>跨端AI应用todo产品设计</span><span class="ata-cover-rule" aria-hidden="true"></span>
+        <span lang="en">FROM THE LOCAL DESIGN SYSTEM · 2026.10</span>
+      </div>
+      <img class="ata-cover-layer" src="assets/cover/wordmark.svg" alt="Ata" width="262" height="103" data-node-id="2000:8190" style="--x:880.3535;--y:251;--w:262;--h:103">
+      <div class="ata-cover-card" data-node-id="1995:7424">
+        <p class="ata-cover-card-title" data-node-id="1995:7432">Ata 让一天重新有序。</p>
+        <p class="ata-cover-card-copy" data-node-id="1995:7433">Ata 是为长期使用电脑的青年白领设计的轻量日程工具：让变化被及时捕捉、清楚呈现，并由用户掌握调整。</p>
+      </div>
+    </section>
+    <div class="ata-cover-continuation">
+    <div class="ata-composition" data-ata-strip="00000">
+      <img class="art" src="assets/art-00000.webp" width="1440" height="2550" alt="ATA 产品介绍与桌面工作台" loading="lazy">
+      <!-- roles -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:2.77778%;top:44.62745%;width:15.00000%;height:9.09804%;--cover-top:#fbfcff;--cover-bottom:#fbfcff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:17.91667%;top:44.62745%;width:14.16667%;height:9.09804%;--cover-top:#fcfdff;--cover-bottom:#fbfcff;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:32.22222%;top:44.62745%;width:15.13889%;height:9.09804%;--cover-top:#fcfdff;--cover-bottom:#fbfcff;--card-delay:210ms"></span>
+      <!-- positioning -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:49.30556%;top:34.74510%;width:14.02778%;height:17.01961%;--cover-top:#fcfdff;--cover-bottom:#fcfdff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:63.47222%;top:36.39216%;width:17.36111%;height:15.37255%;--cover-top:#fcfdff;--cover-bottom:#fcfdff;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:81.52778%;top:36.62745%;width:13.05556%;height:14.98039%;--cover-top:#fdfdff;--cover-bottom:#fcfdff;--card-delay:210ms"></span>
+      <!-- framework -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:8.33333%;top:66.82353%;width:40.13889%;height:14.98039%;--cover-top:#fafcff;--cover-bottom:#fafbff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:65.13889%;top:62.98039%;width:29.72222%;height:5.88235%;--cover-top:#fbfcfe;--cover-bottom:#fbfcff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:65.13889%;top:69.25490%;width:29.72222%;height:5.88235%;--cover-top:#fbfcff;--cover-bottom:#fbfcff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:65.13889%;top:75.52941%;width:29.72222%;height:5.88235%;--cover-top:#fbfcff;--cover-bottom:#fafcff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:65.13889%;top:81.80392%;width:29.72222%;height:6.35294%;--cover-top:#fafcff;--cover-bottom:#fafbff;--card-delay:0ms"></span>
+    </div>
+    </div>
+    <div class="ata-composition" data-ata-strip="02550">
+      <span class="ata-anchor" id="users" style="--anchor-top:0%"></span>
+      <span class="ata-anchor" id="research" style="--anchor-top:22.9%"></span>
+      <span class="ata-anchor" id="strategy" style="--anchor-top:48.2%"></span>
+      <img class="art" src="assets/retina/art-02550.webp?v=20261128-seams" width="1440" height="2550" alt="用户情境、体验地图与跨端设计原则" loading="lazy">
+      <!-- situations -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:69.16667%;top:0.00000%;width:18.75000%;height:4.15686%;--cover-top:#49494a;--cover-bottom:#f2f1f5;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:69.16667%;top:4.23529%;width:18.75000%;height:4.86275%;--cover-top:#f0eef3;--cover-bottom:#f4f6fb;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:69.16667%;top:9.17647%;width:18.75000%;height:5.25490%;--cover-top:#f0f2f8;--cover-bottom:#f9faff;--card-delay:210ms"></span>
+      <!-- principles -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:9.44444%;top:53.17647%;width:29.86111%;height:12.07843%;--cover-top:#f6f9ff;--cover-bottom:#f6f8ff;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:42.22222%;top:55.37255%;width:23.61111%;height:11.45098%;--cover-top:#f6f9fe;--cover-bottom:#f6f7fe;--card-delay:105ms"></span>
+    </div>
+
+    <section class="device-section" aria-label="手机端与网页端展示" id="devices" data-device="phone">
+      <span class="device-edge-right" aria-hidden="true"></span>
+      <div class="device-controls">
+        <div class="device-tabs" role="tablist" aria-label="切换演示设备">
+          <button class="device-tab" type="button" role="tab" id="phone-tab"
+            aria-selected="true" aria-controls="phone-panel">手机端</button>
+          <button class="device-tab" type="button" role="tab" id="desktop-tab"
+            aria-selected="false" aria-controls="desktop-panel" tabindex="-1">网页端</button>
+        </div>
+        <div class="device-hint" id="device-hint" hidden>
+          <p><strong>可以试试交互</strong><span id="device-hint-copy">试着点开「日程」，或在底部记下一件事。</span></p>
+          <button type="button" aria-label="关闭交互提示" id="device-hint-dismiss">×</button>
+        </div>
+      </div>
+      <div class="device-carousel">
+        <div class="device-track">
+          <div id="phone-panel" class="device-slide" role="tabpanel" aria-labelledby="phone-tab">
+            <div class="phone-shell">
+              <div class="live-phone"><div class="phone-surface" id="phone-app" aria-busy="true"></div></div>
+            </div>
+          </div>
+          <div id="desktop-panel" class="device-slide" role="tabpanel" aria-labelledby="desktop-tab" inert aria-hidden="true">
+            <div class="live-desktop" id="desktop-viewport">
+              <iframe id="desktop-app" title="ATA 网页端演示日程" allow="microphone 'none'; camera 'none'" referrerpolicy="no-referrer"></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="device-zoom" id="device-zoom" aria-expanded="false">放大原型</button>
+      <p class="device-load-error" id="device-load-error" role="status" hidden></p>
+    </section>
+
+    <div class="ata-composition" data-ata-strip="06450">
+      <img class="art" src="assets/retina/art-06450.webp?v=20261128-seams" width="1440" height="2550" alt="手机和电脑的输入、日周月视图与关键交互" loading="lazy">
+      <!-- app-entry -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:6.66667%;top:9.72549%;width:34.86111%;height:13.72549%;--cover-top:#f4f5fa;--cover-bottom:#f3f4fa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:44.86111%;top:9.72549%;width:25.97222%;height:13.80392%;--cover-top:#f4f5fa;--cover-bottom:#f3f4fa;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:71.94444%;top:11.13725%;width:22.50000%;height:9.09804%;--cover-top:#f4f5fa;--cover-bottom:#f4f5fb;--card-delay:210ms"></span>
+      <!-- app-calendar -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:6.52778%;top:26.98039%;width:20.00000%;height:17.49020%;--cover-top:#f4f5fa;--cover-bottom:#f3f4fa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:29.16667%;top:26.98039%;width:19.72222%;height:17.49020%;--cover-top:#f3f4fa;--cover-bottom:#f3f5fb;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:51.52778%;top:26.98039%;width:19.86111%;height:17.49020%;--cover-top:#f3f4fa;--cover-bottom:#f3f4fa;--card-delay:210ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:72.50000%;top:28.39216%;width:21.38889%;height:11.60784%;--cover-top:#f3f4fa;--cover-bottom:#f4f5fb;--card-delay:315ms"></span>
+      <!-- pc-entry -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:7.63889%;top:55.52941%;width:29.58333%;height:13.09804%;--cover-top:#f3f4fa;--cover-bottom:#f2f4fa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:37.50000%;top:57.09804%;width:31.38889%;height:12.54902%;--cover-top:#f3f4fa;--cover-bottom:#f2f4fa;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:70.97222%;top:58.03922%;width:22.91667%;height:11.45098%;--cover-top:#f3f4fa;--cover-bottom:#f3f4fa;--card-delay:210ms"></span>
+      <!-- pc-calendar -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:7.91667%;top:75.37255%;width:27.63889%;height:14.35294%;--cover-top:#f2f4fa;--cover-bottom:#f2f3fa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:36.38889%;top:75.37255%;width:27.77778%;height:14.35294%;--cover-top:#f2f3fa;--cover-bottom:#f2f3fa;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:65.00000%;top:75.37255%;width:27.77778%;height:14.35294%;--cover-top:#f2f4fa;--cover-bottom:#f2f3fa;--card-delay:210ms"></span>
+    </div>
+    <div class="ata-composition" data-ata-strip="09000">
+      <img class="art" src="assets/retina/art-09000.webp?v=20261128-seams" width="1440" height="2550" alt="桌面进度条、抽屉展开与 AI 协作的确认机制" loading="lazy">
+      <!-- desktop-progress -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:9.72222%;top:12.00000%;width:20.83333%;height:21.33333%;--cover-top:#f2f3fa;--cover-bottom:#f1f2fa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:30.83333%;top:12.00000%;width:16.52778%;height:21.33333%;--cover-top:#f2f3fa;--cover-bottom:#f1f3fa;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:48.61111%;top:12.00000%;width:19.72222%;height:21.33333%;--cover-top:#f2f3fa;--cover-bottom:#f1f3fa;--card-delay:210ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:69.72222%;top:12.00000%;width:24.02778%;height:21.33333%;--cover-top:#f2f3fa;--cover-bottom:#f2f3fb;--card-delay:315ms"></span>
+      <!-- approval-flow -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:4.30556%;top:45.33333%;width:90.13889%;height:22.66667%;--cover-top:#eaf0fe;--cover-bottom:#e5eafb;--card-delay:0ms"></span>
+      <!-- approval-result -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.55556%;top:74.11765%;width:88.75000%;height:15.60784%;--cover-top:#e9efff;--cover-bottom:#e9f0ff;--card-delay:0ms"></span>
+      <!-- approval-steps -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.55556%;top:89.72549%;width:88.19444%;height:4.78431%;--cover-top:#e8eeff;--cover-bottom:#e8eeff;--card-delay:0ms"></span>
+    </div>
+    <div class="ata-composition" data-ata-strip="11550">
+      <img class="art" src="assets/art-11550.webp" width="1440" height="2550" alt="从自然表达、AI 整理到核对草稿和回到执行" loading="lazy">
+      <span class="ata-anchor" id="draft-guide" style="--anchor-top:48.3%"></span>
+      <svg class="ata-draft-arrow" viewBox="198 1350 365 594" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="ata-draft-curve" d="M 542 1367 C 168 1369.1 181 1671.5 255.5 1930.6"/>
+          <mask id="ata-draft-draw-mask" maskUnits="userSpaceOnUse" x="198" y="1350" width="365" height="594">
+            <use class="ata-draft-ink" href="#ata-draft-curve"/>
+          </mask>
+        </defs>
+        <!-- The artboard already contains the two-headed curve. Match its backdrop underneath the new SVG. -->
+        <g class="ata-draft-cover">
+          <use href="#ata-draft-curve"/>
+          <path d="M 534 1367 H 546 M 542 1361 L 548 1367 542 1373 M 249 1927 L 255.5 1930.6 260 1924.5"/>
+        </g>
+        <use class="ata-draft-dashes" href="#ata-draft-curve" mask="url(#ata-draft-draw-mask)"/>
+        <path class="ata-draft-tip" d="M 249 1927 L 255.5 1930.6 260 1924.5"/>
+      </svg>
+      <!-- request-types -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:6.25000%;top:0.78431%;width:28.33333%;height:5.88235%;--cover-top:#dadff2;--cover-bottom:#dbdff2;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:35.00000%;top:0.78431%;width:28.33333%;height:5.88235%;--cover-top:#dadff2;--cover-bottom:#dadff2;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:63.61111%;top:0.78431%;width:28.33333%;height:5.88235%;--cover-top:#dadff3;--cover-bottom:#dadff2;--card-delay:210ms"></span>
+      <!-- intent-steps -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:3.61111%;top:29.80392%;width:29.30556%;height:4.39216%;--cover-top:#ebedfd;--cover-bottom:#ebedfc;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:34.16667%;top:29.80392%;width:29.16667%;height:4.39216%;--cover-top:#ebedfd;--cover-bottom:#ebedfd;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:64.16667%;top:29.80392%;width:29.86111%;height:4.39216%;--cover-top:#f8f9fe;--cover-bottom:#f7f7fe;--card-delay:210ms"></span>
+      <!-- confirm-steps -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:17.77778%;top:36.47059%;width:29.30556%;height:4.39216%;--cover-top:#ebedfc;--cover-bottom:#ecedfc;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:48.19444%;top:36.47059%;width:29.44444%;height:4.39216%;--cover-top:#eceefe;--cover-bottom:#ebedfd;--card-delay:105ms"></span>
+      <!-- draft -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:26.52778%;top:54.82353%;width:44.16667%;height:19.37255%;--cover-top:#ededfc;--cover-bottom:#eeecfb;--card-delay:0ms"></span>
+      <!-- draft-left -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:24.30556%;top:78.19608%;width:25.00000%;height:5.56863%;--cover-top:#eeecfa;--cover-bottom:#f2f0fa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:24.30556%;top:83.76471%;width:25.00000%;height:5.09804%;--cover-top:#efecfa;--cover-bottom:#efecfa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:24.30556%;top:88.86275%;width:25.00000%;height:5.09804%;--cover-top:#efecfa;--cover-bottom:#efebfa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:24.30556%;top:93.96078%;width:25.00000%;height:5.49020%;--cover-top:#f4f1fb;--cover-bottom:#f0ebf9;--card-delay:0ms"></span>
+      <!-- draft-right -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:70.27778%;top:78.35294%;width:25.41667%;height:5.49020%;--cover-top:#eeecfb;--cover-bottom:#eeecfb;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:70.27778%;top:83.84314%;width:25.41667%;height:5.25490%;--cover-top:#eeecfb;--cover-bottom:#eeecfa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:70.27778%;top:89.09804%;width:25.41667%;height:5.17647%;--cover-top:#eeecfa;--cover-bottom:#efecfa;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:70.27778%;top:94.27451%;width:25.41667%;height:5.72549%;--cover-top:#f1effb;--cover-bottom:#efebfa;--card-delay:0ms"></span>
+    </div>
+    <div class="ata-composition" data-ata-strip="14100">
+      <span class="ata-anchor" id="rules" style="--anchor-top:51.7%"></span>
+      <img class="art" src="assets/retina/art-14100.webp?v=20261128-seams" width="1440" height="2550" alt="异常处理、单件和批量调整、意图映射表" loading="lazy">
+      <!-- exceptions -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:3.33333%;top:2.98039%;width:30.83333%;height:6.74510%;--cover-top:#f0ebf9;--cover-bottom:#f0ebf9;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:34.58333%;top:2.98039%;width:30.69444%;height:6.74510%;--cover-top:#f0ebf9;--cover-bottom:#f0ebf9;--card-delay:105ms"></span>
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:65.69444%;top:2.98039%;width:30.97222%;height:6.74510%;--cover-top:#efebfa;--cover-bottom:#f0ebf9;--card-delay:210ms"></span>
+      <!-- single-adjustment -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:4.86111%;top:18.19608%;width:40.13889%;height:8.54902%;--cover-top:#f1ebf8;--cover-bottom:#f1eaf8;--card-delay:0ms"></span>
+      <!-- batch-adjustment -->
+      <span class="ata-card-reveal" data-flip aria-hidden="true" style="left:4.86111%;top:27.29412%;width:40.13889%;height:19.92157%;--cover-top:#f2eaf8;--cover-bottom:#f2eaf7;--card-delay:0ms"></span>
+      <!-- rules -->
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:59.13725%;width:90.83333%;height:4.47059%;--cover-top:#f3eaf6;--cover-bottom:#f3e9f5;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:63.60784%;width:90.83333%;height:4.47059%;--cover-top:#f3e9f5;--cover-bottom:#fbf7fb;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:68.07843%;width:90.83333%;height:4.47059%;--cover-top:#f3e9f4;--cover-bottom:#f6eff7;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:72.54902%;width:90.83333%;height:4.39216%;--cover-top:#f3e9f3;--cover-bottom:#fbf7fb;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:76.94118%;width:90.83333%;height:4.39216%;--cover-top:#f3e9f3;--cover-bottom:#f6eff5;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:81.33333%;width:90.83333%;height:4.39216%;--cover-top:#f3e9f2;--cover-bottom:#f6eff5;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:85.72549%;width:90.83333%;height:4.39216%;--cover-top:#f3e9f1;--cover-bottom:#f5edf3;--card-delay:0ms"></span>
+      <span class="ata-card-reveal" aria-hidden="true" style="left:5.41667%;top:90.11765%;width:90.83333%;height:4.62745%;--cover-top:#f3e9f0;--cover-bottom:#f3e8ef;--card-delay:0ms"></span>
+    </div>
+    </div>
+  </main>
+  </div>
+  <footer class="project-footer" data-project="ata">
+    <nav class="project-footer-nav" aria-label="页尾导航">
+      <a class="project-footer-return" href="/#work">← 返回全部作品</a>
+      <span class="project-footer-copyright">© 2026 Siera Yang · 杨博语</span>
+      <a class="project-footer-top" href="/ata#top">回到顶部 ↑</a>
+    </nav>
+  </footer>
+  <script src="../../core.js"></script>
+  <script src="rules/chat-constraints.js"></script>
+  <script src="../../help-retrieval.js"></script>
+  <script src="rules/chat-core.js"></script>
+  <script src="rules/chat-flow.js"></script>
+  <script src="devices.js?v=20261128-footer"></script>
+  <script src="../../../../ata-case.js?v=20261128-nav-icons"></script>
+</body>
+</html>

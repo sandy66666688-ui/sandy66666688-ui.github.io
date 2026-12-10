@@ -1,0 +1,32 @@
+@font-face{font-family:ShihaiHan;src:url(assets/shihai-2026/ShihaiHan.woff2);font-display:swap}
+@font-face{font-family:ShihaiSong;src:url(assets/shihai-2026/ShihaiSong.woff2);font-display:swap}
+@font-face{font-family:ShihaiBrush;src:url(assets/shihai-2026/ShihaiBrush.woff2);font-display:swap}
+@font-face{font-family:ShihaiLi;src:url(assets/shihai-2026/ShihaiLi.woff2);font-display:swap}
+@font-face{font-family:ShihaiNoto;src:url(prototype/shimmer/assets/noto-sans-sc-400.ttf);font-display:swap}
+.shihai-layout{background:#f5f3f0;color:#5b4937}
+.shihai-nav{position:sticky;top:var(--portfolio-header-height,82px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px max(24px,calc((100vw - 1280px)/2));background:#f5f3f0f5;border-bottom:1px solid #ded5c8;font:13px/1.6 ShihaiNoto,sans-serif;backdrop-filter:blur(10px)}
+.shihai-nav div{display:flex;gap:26px;overflow:auto;scrollbar-width:none}.shihai-nav a{flex-shrink:0;min-height:32px;display:flex;align-items:center;color:#775b3e;text-decoration:none;white-space:nowrap}.shihai-nav a:hover,.shihai-nav a[aria-current]{color:#9d542c;text-decoration:underline;text-underline-offset:7px}.shihai-return{font-size:12px}
+.shihai-main{max-width:1280px;margin:0 auto;background:#f5f3f0;overflow:clip}.shihai-slide{position:relative;overflow:hidden;width:100%;scroll-margin-top:calc(var(--portfolio-header-height,82px) + 65px)}.shihai-scene{position:absolute;left:0;top:0;transform-origin:top left;font-family:ShihaiNoto,sans-serif;color:#111;line-height:1.5;text-align:left}.shihai-scene img{vertical-align:middle}.shihai-scene [class*="Source_Han_Sans_CN"]{font-family:ShihaiNoto,sans-serif}.shihai-scene [class*="Source_Han_Sans_CN:Bold"]{font-weight:700}.shihai-scene [class*="STLiti"]{font-family:STLiti,LiSu,serif}.shihai-scene [class*="STFangsong"]{font-family:STFangsong,FangSong,serif}
+.shihai-scroll{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab;scrollbar-width:thin;scrollbar-color:#ae8b65 #e8dfd4}.shihai-scroll:active{cursor:grabbing}.shihai-scroll-track{position:relative}.shihai-scroll img{user-select:none;-webkit-user-drag:none}.shihai-scroll:focus-visible,.shihai-scroll-hint:focus-visible{outline:2px solid #7d6545;outline-offset:-3px}.shihai-scroll::-webkit-scrollbar{height:7px}.shihai-scroll::-webkit-scrollbar-track{background:#e8dfd4}.shihai-scroll::-webkit-scrollbar-thumb{background:#ae8b65;border-radius:5px}
+.shihai-scroll-hint{position:fixed;right:clamp(18px,4vw,64px);top:56%;z-index:25;width:80px;height:64px;padding:10px;border:0;background:transparent;color:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s;filter:drop-shadow(0 2px 3px #00000050);cursor:pointer}.shihai-scroll-hint svg{width:100%;height:100%;display:block}.shihai-scroll-hint.is-visible{opacity:.72;visibility:visible;pointer-events:auto}.shihai-scroll-hint.is-visible svg{animation:shihai-nudge 1.65s cubic-bezier(.16,1,.3,1) infinite}.shihai-scroll-hint:hover{opacity:.85}
+@keyframes shihai-nudge{0%,100%{transform:translateX(-5px)}45%{transform:translateX(8px)}65%{transform:translateX(5px)}}
+@media(max-width:760px){.shihai-nav{padding:8px 16px;gap:0}.shihai-return{display:none!important}.shihai-nav div{width:100%;gap:22px}.shihai-nav a{font-size:12px;min-height:38px}.shihai-scroll-hint{width:58px;height:52px;right:12px}.case-footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.shihai-scroll-hint{transition:none}.shihai-scroll-hint.is-visible svg{animation:none}}
+.shihai-scene [class*="STLiti"],.shihai-scene [class*="LiSu"],.shihai-scene [class*="FZJinLS"]{font-family:ShihaiLi,serif}
+.shihai-scene [class*="FZYiYingBei"]{font-family:ShihaiBeiLi,serif}
+.shihai-scene [class*="FZChenQi"]{font-family:ShihaiChenQi,serif}
+.shihai-scene [class*="STFangsong"],.shihai-scene [class*="FZYaSong"],.shihai-scene [class*="STSong"],.shihai-scene [class*="Source_Serif"]{font-family:ShihaiSong,serif}
+
+.shihai-layout,.shihai-main{background:#2c5558}.shihai-nav{background:#f5f3f0f5}
+.shihai-scene{font-family:ShihaiHan,sans-serif}.shihai-scene [class*="Source_Han_Sans_CN"],.shihai-scene [class*="Alibaba"],.shihai-scene [class*="SimHei"]{font-family:ShihaiHan,sans-serif}
+.shihai-scene [class*="STZhongsong"],.shihai-scene [class*="FZYaSong"],.shihai-scene [class*="SimSun"],.shihai-scene [class*="NewShuSong"],.shihai-scene [class*="STFangsong"]{font-family:ShihaiSong,serif}
+.shihai-scene [class*="HYShangWei"]{font-family:ShihaiBrush,serif}.shihai-scene [class*="FZPingHe"]{font-family:ShihaiHan,sans-serif}.shihai-scene [class*="LiSu"]{font-family:ShihaiLi,serif}
+
+.shihai-route-panel{position:absolute;top:0;transform-origin:0 0}
+.route-first{overflow:hidden;z-index:1;left:958px;width:516px;height:996px;transform:rotate(90deg)}
+.route-second{left:958px;top:518px;width:518px;height:995px;transform:rotate(-90deg)}
+.shihai-scroll-hint{color:#f3a352;filter:drop-shadow(1px 3px 4px #173e40)}
+
+.shihai-scene [data-node-id="2652:21974"]{font-family:ShihaiBrush,serif;white-space:nowrap;width:auto}
+.shihai-scene [data-node-id="2652:21971"]{box-shadow:none;filter:drop-shadow(-17px 0 11.4px #0004)}
+.shihai-scene [data-node-id="2652:21297"]>div>div{box-shadow:none}

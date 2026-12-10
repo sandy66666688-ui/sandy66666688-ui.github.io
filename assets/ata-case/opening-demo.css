@@ -1,0 +1,270 @@
+/* Opening demo: the story that plays once after the first sign-in (Figma onboarding page, frames "MacBook Pro 14" - 1 … - 13").
+   The stage is a full computer screen (1512 × 982): every size below is a Figma px in that frame, and the whole scene is
+   scaled with the window (--od-scale, set in opening-demo.js). The grey-black behind it is a frosted mask over the whole
+   window. All motion is done with the Web Animations API in opening-demo.js; the poses are there, not here. */
+.od {
+  position: fixed; inset: 0; z-index: 2147483200; overflow: hidden; color: #1e1e1e;      /* above the sign-in gate (2147483000): in the app it plays first */
+  font-family: var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.od[hidden] { display: none; }
+.od { touch-action: none; }
+.od *, .od *::before, .od *::after { box-sizing: border-box; }
+.od p, .od h2 { margin: 0; }
+:where(.od) button { min-height: 0; margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.od img { display: block; max-width: none; }
+
+/* The frosted mask: grey-black glass with a fine grain, over the whole window. */
+.od-scrim { position: absolute; inset: 0; background: rgba(35, 35, 35, var(--od-scrim-a, .43)); -webkit-backdrop-filter: blur(26px) saturate(1.05); backdrop-filter: blur(26px) saturate(1.05); }
+.od-scrim::after {
+  content: ""; position: absolute; inset: 0; opacity: .5; mix-blend-mode: soft-light; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 160px 160px;
+}
+
+/* The scene: an anchor at the centre of the window. Its children sit at their Figma position (measured from the frame's centre)
+   through transforms, so they can be animated without moving the layout. */
+.od-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--od-scale, 1)); transform-origin: 0 0; }
+.od-scene > * { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; pointer-events: none; }
+/* Nothing on the stage takes a click, even when it is invisible; the two buttons are switched on by the storyboard only while they show. */
+
+/* Cover */
+.od-brand { width: 190px; display: grid; justify-items: center; gap: 11px; }
+.od-brand__mark { width: 190px; height: auto; filter: drop-shadow(0 6px 14px rgba(115, 102, 179, .35)); }
+.od-brand__tag { padding-left: 6px; color: rgba(255, 255, 255, .88); font-size: 12px; line-height: 14px; letter-spacing: 6px; white-space: nowrap; }
+
+/* The input bar as the app draws it (Figma 1406:13216, the app's ch-bar): the warm glass shell (589 × 56, 1 px edge) with the white field (545 × 46) in it —
+   a plain + at the left, the placeholder / the typed sentence, the mic, and a dark round send button — and the panel switch beside the field. */
+.od { --od-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.od-bar { width: 589px; transform-origin: 28px 28px; }
+/* The glass (shell) and the white field are separate "skins" under the content, so the dark ball can arrive alone and the bar can then grow out of it.
+   Sizes are the design's: shell padding 4 + 1 border, field padding 6 + 1 border. */
+.od-bar__shell { position: relative; display: flex; flex-direction: column; width: 100%; padding: 5px; }
+.od-bar__skin { position: absolute; inset: 0; border: 1px solid rgba(0, 0, 0, .1); border-radius: 26px; background: rgba(79, 69, 191, .07); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 3px 24px rgba(79, 69, 191, .1), 0 0 20px rgba(112, 255, 212, .05); }
+.od-bar__skin::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 5px rgba(255, 250, 229, .28); }
+.od-bar__row { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; }
+.od-bar__field { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px; border-radius: 22px; overflow: hidden; }
+.od-bar__fieldskin { position: absolute; inset: 0; border: 1px solid rgba(0, 0, 0, .1); border-radius: 22px; background: rgba(255, 255, 255, .85); }
+/* the white + that comes up alone at the start (no ball): it sits where the field's left padding is, on the row and not in the field, and turns into the plain + when the bar opens */
+.od-bar__cta { position: absolute; z-index: 2; left: 7px; top: 7px; display: grid; place-items: center; width: 32px; height: 32px; }
+.od-bar__cta img { position: relative; z-index: 1; width: 22px; height: 22px; filter: drop-shadow(0 0 7px rgba(255, 255, 255, .35)); }
+.od-bar__plus, .od-chat__plus { position: relative; z-index: 1; flex: none; width: 16px; height: 16px; margin-left: 12px; filter: brightness(0); opacity: .6; }
+.od-bar__text { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 18px; overflow: hidden; font: 400 12px/18px var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif); color: #1e1e1e; white-space: nowrap; }
+.od-bar__typed, .od-bar__placeholder { position: absolute; left: 0; top: 0; }
+/* the voice waveform: thin rounded bars, centred on the line of the text, each scaled by the story */
+.od-bar__wave { position: absolute; left: 0; top: 0; height: 18px; display: flex; align-items: center; gap: 3px; opacity: 0; }
+.od-bar__wave i { display: block; width: 2px; height: 16px; border-radius: 1px; background: #26282c; opacity: .72; transform: scaleY(.12); }
+.od-bar__placeholder { color: #575757; }
+/* The typing caret: the box is moved and faded by the story; the line inside it blinks (shown, hidden, shown…) the whole time — while the sentence is typed and while a picture is held,
+   like a caret in a real input. (A blink on the box itself would be held at "shown" by the story's own fade of it.) */
+.od-bar__caret { position: absolute; left: 0; top: 2px; width: 1px; height: 14px; }
+.od-bar__caret b { display: block; width: 1px; height: 14px; background: #26282c; animation: od-blink 1.1s steps(1, end) infinite; }
+@keyframes od-blink { 50% { opacity: 0; } }
+.od-bar__mic, .od-chat__mic { position: relative; z-index: 1; flex: none; width: 16px; height: 16px; }
+/* the send button: dark navy with a soft lavender rim and a fine grain (the app's ch-bar__send); its arrow sits a little right of the asset's centre */
+.od-bar__send, .od-chat__send { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: #0f0d21; overflow: hidden; }
+.od-bar__send::before, .od-chat__send::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--od-noise) 0 0 / 120px 120px; pointer-events: none; }
+.od-bar__send::after, .od-chat__send::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 4px rgba(235, 232, 248, .5), inset 0 0 14px rgba(235, 232, 248, .8); }
+.od-bar__send img, .od-chat__send img { position: relative; z-index: 2; width: 21px; height: 30px; transform: translateX(4px); filter: brightness(0) invert(1); opacity: .8; }
+.od-bar__toggle { flex: none; display: grid; place-items: center; width: 34px; height: 28px; border-radius: 9.2px; }
+.od-bar__toggle i { display: block; width: 14px; height: 14px; background: #5b5a5d; -webkit-mask: url("assets/demo/icon-panel.svg") center / 14px 14px no-repeat; mask: url("assets/demo/icon-panel.svg") center / 14px 14px no-repeat; }
+
+/* The mouse that confirms the card: a black arrow with a white edge; the tip is the point it clicks with. */
+.od-cursor { width: 20px; height: 28px; margin: -1.6px 0 0 -2.2px; transform-origin: 2.2px 1.6px; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .28)); }
+.od-cursor svg { display: block; }
+.od-ripple { width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(30, 30, 30, .2); transform-origin: 50% 50%; }
+
+/* The pending card (待确认卡) that the sentence turns into. */
+.od-pending {
+  width: 364px; padding: 16px 18px; overflow: hidden; border-radius: 18px;
+  background: rgba(255, 255, 255, .92); border: 1px solid rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 12px 36px rgba(77, 66, 128, .16);
+}
+.od-pending__inner { display: flex; flex-direction: column; gap: 12px; }
+.od-pending__head { display: flex; align-items: center; gap: 8px; }
+.od-pending__bar { width: 3px; height: 14px; border-radius: 2px; background: #44c0b7; }
+.od-pending__title { font-size: 14px; font-weight: 500; line-height: normal; white-space: nowrap; }
+.od-tag { display: flex; padding: 2px 7px; border-radius: 6px; background: rgba(176, 236, 65, .35); color: #4e6b1c; font-size: 10px; font-weight: 500; line-height: normal; white-space: nowrap; }
+.od-pending__row { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.od-pending__row > span { color: #8a93a0; font-size: 11px; line-height: normal; }
+.od-pending__row > b { font-size: 12px; font-weight: 400; line-height: normal; }
+.od-pending__dot { width: 8px; height: 8px; border-radius: 50%; background: #44c0b7; }
+.od-pending__actions { display: flex; gap: 8px; }
+.od-btn { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 16px; border-radius: 10px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.od-btn--dark { background: #1e1e1e; color: #fff; }
+.od-btn--light { width: 70px; background: #fff; border: 1px solid rgba(30, 30, 30, .1); }
+
+
+/* The layer for everything drawn in Figma's frame coordinates (the day, the chat, the drawer): 1512 × 982, centred on the scene. */
+.od-scene > .od-fx { opacity: 1; width: 1512px; height: 982px; transform: translate(-756px, -491px); }
+.od-fx > * { position: absolute; }
+
+/* The day: hour lines, "now", and the cards. They sit straight on the frosted mask (no glass behind them); the anchor is the day's left edge (x 476). */
+.od-day { left: 476px; top: 0; width: 0; height: 0; }
+.od-day > * { position: absolute; }
+.od-day__label { width: 46.7px; height: 29.6px; text-align: center; font: italic 400 13px/normal var(--ch-font-serif-latin, 'Playfair Display', Didot, 'Bodoni 72', serif); color: #000; white-space: nowrap; }
+.od-day__line { height: 3.84px; margin-top: -1.9px; transform-origin: 0 50%; }
+.od-day__line img { width: 100%; height: 100%; }
+/* The "now" capsule: solid (100% opaque) #3d3d3d with a black ring, and the time it has walked to, in white. */
+.od-day__pill { width: 39px; height: 13px; display: grid; place-items: center; border-radius: 7px; opacity: 1; background: #3d3d3d; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .85); z-index: 2; }   /* (above the line of now, which starts under it: no stretch of the line shows on the capsule) */
+.od-day__time { font: italic 400 10px/13px var(--ch-font-serif-latin, 'Playfair Display', Didot, 'Bodoni 72', serif); font-variant-numeric: lining-nums tabular-nums; color: #fff; white-space: nowrap; }
+.od-day__now { height: 1px; background: linear-gradient(90deg, #000 91%, rgba(0, 0, 0, 0)); transform-origin: 0 50%; }
+
+/* Cards on the day (日程卡): white, a coloured bar, the title, the time, the length; the new event is a draft-like card with a dashed edge and the 日程 tag. */
+.od-ev { padding: 8px; border-radius: 8px; box-shadow: 0 4px 3px rgba(0, 0, 0, .05); transform-origin: 0 0; }
+.od-ev::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #fff; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.od-ev::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 4px rgba(173, 112, 170, .25), inset 0 0 8px rgba(228, 228, 228, .22), inset 0 1px 3px rgba(255, 255, 255, .2); }
+.od-ev__main { position: relative; z-index: 1; display: flex; gap: 8px; align-items: flex-start; }
+.od-ev__colour { flex: none; align-self: stretch; width: 3px; border-radius: 1.5px; background: var(--ev); }
+.od-ev__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: #1e1e1e; white-space: nowrap; }
+.od-ev__title { display: flex; align-items: center; gap: 4px; }
+.od-ev__title b { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 500; line-height: 16px; }
+.od-ev__time, .od-ev__length { font: 500 10px/14px var(--ch-font-serif-latin, 'Playfair Display', Didot, 'Bodoni 72', serif); }
+.od-ev__note { position: relative; z-index: 1; margin-top: 20px; color: #575757; font-size: 10px; line-height: 1.5; }
+.od-ev__note p { margin: 0; white-space: nowrap; }
+.od-ev--draft { border: 1px dashed #73d7ff; box-shadow: 0 4px 12px rgba(0, 0, 0, .05); }
+.od-ev--draft::before { background: rgba(255, 255, 255, .9); }
+.od-ev--draft .od-ev__main { height: 100%; gap: 6px; }
+.od-ev--draft .od-ev__title b { font-size: 11px; line-height: 14px; }
+.od-ev__tag { flex: none; padding: 0 4px; border-radius: 3px; background: rgba(176, 236, 65, .49); font-size: 8px; font-weight: 500; line-height: 11px; white-space: nowrap; }
+.od-ev__hl { position: absolute; inset: -2px; z-index: 3; border-radius: 10px; opacity: 0; pointer-events: none; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ev), 0 0 22px color-mix(in srgb, var(--ev) 66%, transparent); }
+.od-ev__dim { position: absolute; inset: 0; z-index: 3; border-radius: 8px; background: rgba(146, 146, 146, .5); opacity: 0; pointer-events: none; }
+
+/* The chat panel (Chat/对话面板): CHAT, a question card with a time slider, the input at the bottom. */
+.od-chat { display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; gap: 10px; padding: 14px 14px 12px; border-radius: 12px; border: .5px solid rgba(0, 0, 0, .1); box-shadow: 0 0 20px rgba(0, 0, 0, .05); }
+.od-chat::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .2); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.od-chat::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 5px rgba(255, 255, 255, .28); }
+.od-chat > * { position: relative; z-index: 1; }
+.od-chat__head { display: flex; align-items: center; justify-content: space-between; height: 16px; font-size: 12px; font-weight: 500; line-height: 16px; color: #1e1e1e; }
+.od-chat__head img { width: 14px; height: 14px; }
+.od-chat__rule { flex: none; height: 1px; background: rgba(0, 0, 0, .1); }
+.od-chat__messages { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 14px; justify-content: flex-end; overflow: hidden; }
+.od-chat__mine { display: flex; justify-content: flex-end; }
+.od-chat__bubble { padding: 7px 12px; border-radius: 12px 12px 4px 12px; background: #efeff0; font-size: 12px; line-height: 18px; color: #1e1e1e; white-space: nowrap; }
+.od-chat__reply { display: flex; flex-direction: column; gap: 8px; }
+.od-chat__said { font-size: 12px; line-height: 18px; color: #1e1e1e; }
+.od-chat__card { position: relative; border: .5px solid rgba(0, 0, 0, .15); border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, .05); }
+.od-chat__card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+.od-chat__card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 8px rgba(255, 255, 255, .22), inset 0 1px 3px rgba(255, 255, 255, .2); }
+.od-chat__card > * { position: relative; z-index: 1; }
+.od-chat__cardhead { display: flex; align-items: center; gap: 6px; padding: 12px; }
+.od-chat__cardhead b { flex: 1 1 0; font-size: 13px; font-weight: 700; line-height: 18px; color: #1e1e1e; }
+.od-chat__cardhead img:first-child { width: 14px; height: 14px; } .od-chat__cardhead img:nth-of-type(2) { width: 13px; height: 13px; } .od-chat__cardhead img:nth-of-type(3) { width: 12px; height: 12px; }
+.od-chat__line { height: .5px; background: rgba(0, 0, 0, .2); margin: 0 12px; }
+.od-chat__line:first-of-type { margin: 0; }
+.od-chat__option { display: flex; flex-direction: column; gap: 8px; margin: 0 12px; padding: 8px; }
+.od-chat__option:nth-of-type(1) { margin-top: 4px; }
+.od-chat__option--flex { margin-bottom: 8px; gap: 4px; }
+.od-chat__option--other { gap: 4px; }
+.od-chat__option > b { font-size: 12px; font-weight: 500; line-height: 16px; color: #1e1e1e; }
+.od-chat__option p { margin: 0; font-size: 11px; line-height: 15px; color: #575757; }
+.od-chat__note { display: flex; flex-direction: column; }
+.od-chat__input { padding: 7px 10px; border: .5px solid rgba(0, 0, 0, .1); border-radius: 4px; background: rgba(0, 0, 0, .02); font-size: 11px; line-height: 15px; color: #575757; }
+.od-slider { position: relative; flex: none; width: 270px; height: 50px; }
+.od-slider__track { position: absolute; top: 11px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .06); }
+.od-slider__tick { position: absolute; top: 26px; width: 1px; height: 4px; background: rgba(30, 30, 30, .18); }
+.od-slider__tick--hour { height: 8px; background: rgba(30, 30, 30, .35); }
+.od-slider__label { position: absolute; top: 37px; width: 20px; text-align: center; font: italic 400 9px/12px var(--ch-font-serif-latin, 'Playfair Display', Didot, 'Bodoni 72', serif); color: #575757; white-space: nowrap; }
+.od-slider__event { position: absolute; top: 4px; height: 20px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 6px; background: linear-gradient(108.9deg, rgba(176, 236, 65, .45) .4%, rgba(196, 224, 242, .45) 55.9%, rgba(205, 255, 212, .45) 93.5%); font-size: 10px; font-weight: 500; line-height: 12px; color: #1e1e1e; white-space: nowrap; }
+.od-slider__grip { position: absolute; top: 7px; width: 14px; height: 14px; }
+.od-slider__grip img { position: absolute; left: -3px; top: -2px; width: 20px; height: 20px; }
+.od-slider__tag { position: absolute; left: 50%; bottom: 100%; margin-bottom: 7px; transform: translateX(-50%); padding: 2px 7px; border-radius: 6px; background: rgba(250, 250, 250, .96); color: #1e1e1e; box-shadow: 0 2px 8px rgba(0, 0, 0, .16), inset 0 0 0 .5px rgba(0, 0, 0, .1); font: 500 10px/12px var(--ch-font-serif-latin, 'Playfair Display', Didot, serif); white-space: nowrap; opacity: 0; }
+.od-chat__bar { flex: none; display: flex; align-items: center; gap: 10px; width: 337px; height: 46px; padding: 6px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 22px; background: rgba(255, 255, 255, .85); }
+.od-chat__hint { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 18px; color: #575757; }
+
+/* The drawer: a line at the screen's edge (x 365 in this frame) that opens into a strip, event bars, a list and a card. Everything in it is hidden until its time. */
+.od-dr { left: 0; top: 0; width: 0; height: 0; }
+.od-dr > * { position: absolute; opacity: 0; }
+.od-dr__hair { width: 1.5px; background: linear-gradient(180deg, rgba(121, 121, 121, 0), rgba(121, 121, 121, .95) 28%, rgba(121, 121, 121, .95) 72%, rgba(121, 121, 121, 0)); }
+.od-dr__strip { left: 0; top: 0; width: 1512px; height: 982px; }
+.od-dr__strip svg { display: block; overflow: visible; }
+.od-dr__panel { background: rgba(40, 40, 52, .09); border: .5px solid rgba(255, 255, 255, .3); border-left: 0; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 7px rgba(255, 255, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .75), 0 5px 28px rgba(34, 0, 58, .16); }
+.od-dr__edge { width: 1px; background: linear-gradient(180deg, rgba(121, 121, 121, 0), rgba(121, 121, 121, .9) 30%, rgba(121, 121, 121, .9) 70%, rgba(121, 121, 121, 0)); }
+.od-dr__inner { overflow: hidden; opacity: 1; -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent); }   /* a list longer than the panel fades out at its foot, like one that scrolls */
+.od-dr__inner > * { position: absolute; opacity: 0; }
+.od-dbar { overflow: hidden; border-radius: 4px; background: linear-gradient(180deg, color-mix(in srgb, var(--ev) 58%, #fff) 0, var(--ev) 100%); }
+.od-dbar__pale { position: absolute; left: 0; right: 0; top: 0; height: 0; background: color-mix(in srgb, var(--ev) 34%, #fff); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 17px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 17px), transparent); }
+.od-dbar__ring { border-radius: 6px; box-shadow: 0 0 0 1.5px #fff, 0 0 12px rgba(255, 255, 255, .8); }
+.od-dr__now { height: 1px; background: #4a4a52; }
+.od-dr__diamond { width: 6px; height: 6px; background: #1e1e1e; transform: rotate(45deg); }
+.od-dr__tick { font: italic 400 8px/1 var(--ch-font-serif-latin, 'Playfair Display', Didot, 'Bodoni 72', serif); color: rgba(60, 60, 70, .42); }
+.od-dr__grip { width: 4px; height: 34px; border-radius: 2px; background: rgba(60, 60, 70, .32); }
+.od-dr__ball { width: 36px; height: 36px; border-radius: 18px; background: #100c21; overflow: hidden; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(16, 12, 33, .18); }
+.od-dr__ball::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 12px rgba(255, 228, 204, .6), inset 0 0 7px 1px rgba(216, 246, 255, .34); }
+.od-dr__ball i { position: relative; z-index: 1; width: 14px; height: 14px; background: linear-gradient(#fff, #fff) center / 14px 1.6px no-repeat, linear-gradient(#fff, #fff) center / 1.6px 14px no-repeat; }
+/* The little input bar that opens out of the ball (Figma-free: from the app's quick-add): a glass capsule, a white field, the placeholder and caret, the mic and the send arrow. */
+.od-dr > .od-dr__end { opacity: 1; pointer-events: none; }
+.od-dr__endskin { position: absolute; left: 0; top: 0; width: 240px; height: 100%; box-sizing: border-box; border: 1px solid rgba(0, 0, 0, .1); border-radius: 20px; background: rgba(79, 69, 191, .07); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 3px 18px rgba(79, 69, 191, .12), 0 0 14px rgba(112, 255, 212, .05); }
+.od-dr__endskin::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 5px rgba(255, 250, 229, .28); }
+.od-dr__endfield { position: absolute; box-sizing: border-box; overflow: hidden; border: 1px solid rgba(0, 0, 0, .1); border-radius: 17px; background: rgba(255, 255, 255, .85); }
+.od-dr__endin { position: absolute; left: -1px; top: -1px; display: flex; align-items: center; gap: 12px; padding: 0 10px 0 9px; box-sizing: border-box; }
+.od-dr__endtext { position: relative; flex: 1 1 0; height: 16px; font: 400 11px/16px var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif); color: #575757; white-space: nowrap; }
+.od-dr__endtext span { position: absolute; left: 0; top: 0; }
+.od-dr__endcaret { position: absolute; left: 0; top: 1px; width: 1px; height: 14px; background: #26282c; animation: od-blink 1.1s steps(1, end) infinite; }
+.od-dr__endmic { flex: none; width: 14px; height: 14px; }
+.od-dr__endsend { position: relative; flex: none; width: 18px; height: 18px; }
+.od-dr__endsend img { position: absolute; left: 3.5px; top: -3px; width: 19px; height: 27px; }
+.od-dr__tip { padding: 0 9px; height: 26px; line-height: 26px; border-radius: 9px; background: rgba(244, 244, 244, .94); box-shadow: 0 4px 14px rgba(0, 0, 0, .12); font-size: 11px; color: #1e1e1e; white-space: nowrap; }
+.od-dr__tip em { margin-left: 6px; font: italic 400 11px var(--ch-font-serif-latin, 'Playfair Display', Didot, serif); color: #333; }
+.od-dl__head { left: 14px; font: 600 11.5px/1 var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif); color: #1e1e1e; white-space: nowrap; }
+.od-dl__back { right: 14px; font: 300 14px/14px system-ui, sans-serif; color: rgba(60, 60, 70, .6); }
+.od-dl__group { left: 14px; font: 500 9.5px/1 var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif); color: rgba(60, 60, 70, .5); white-space: nowrap; }
+.od-dl__group span { margin-right: 6px; }
+.od-dl__group i { margin-left: 4px; font-style: normal; opacity: .6; }
+.od-dl__row { left: 8px; right: 8px; height: 27px; display: flex; align-items: center; padding: 0 9px; border-radius: 9px; background: rgba(255, 255, 255, .62); font-size: 11.5px; color: #1e1e1e; }
+.od-dl__row--active { height: 44px; align-items: flex-start; padding-top: 8px; background: #fff; }
+.od-dl__row--active .od-dl__dot { margin-top: 4px; }
+.od-dl__dot { flex: none; width: 5px; height: 5px; margin-right: 8px; border-radius: 50%; }
+.od-dl__words { flex: 1 1 0; min-width: 0; display: flex; align-items: center; white-space: nowrap; }
+.od-dl__row--active .od-dl__words { display: block; }
+.od-dl__words b { flex: 1 1 0; font-weight: 400; }
+.od-dl__row--active .od-dl__words b { display: block; }
+.od-dl__words span { display: block; margin-top: 3px; font-size: 9px; color: rgba(60, 60, 70, .7); }
+.od-dl__words u { margin-right: 8px; font-size: 8.5px; color: rgba(60, 60, 70, .55); text-decoration: none; }
+.od-dl__words em { font: italic 400 9.5px var(--ch-font-serif-latin, 'Playfair Display', Didot, serif); color: #222; }
+.od-dl__words s { margin-left: 3px; font: normal 400 8.5px var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif); color: rgba(60, 60, 70, .55); text-decoration: none; }
+.od-dl__row--done .od-dl__words b { color: rgba(30, 30, 30, .45); }
+.od-dl__card { left: 8px; right: 8px; overflow: hidden; padding: 9px 11px; border-radius: 10px; background: #fff; font-size: 11.5px; color: #1e1e1e; }
+.od-dl__cardhead { display: flex; align-items: center; gap: 8px; }
+.od-dl__cardhead i { flex: none; width: 5px; height: 5px; border-radius: 50%; }
+.od-dl__cardhead b { flex: 1 1 0; font-weight: 400; }
+.od-dl__cardhead span { font-size: 11px; color: #444; }
+.od-dl__card p { margin: 4px 0 0 13px; font-size: 9.5px; color: rgba(60, 60, 70, .7); }
+.od-dl__card hr { height: 1px; margin: 9px 0 7px; border: 0; background: rgba(0, 0, 0, .07); }
+.od-dl__time { margin-left: 2px; font: italic 400 11px var(--ch-font-serif-latin, 'Playfair Display', Didot, serif); }
+.od-dl__kv { display: flex; margin-top: 6px; font-size: 10.5px; }
+.od-dl__kv span { width: 38px; font-size: 9.5px; color: rgba(60, 60, 70, .55); }
+.od-dl__btns { display: flex; gap: 6px; margin-top: 9px; }
+.od-dl__btn { height: 22px; line-height: 20px; padding: 0 10px; border: 1px solid rgba(30, 30, 30, .1); border-radius: 7px; background: #fff; font-size: 10px; font-weight: 500; white-space: nowrap; }
+.od-dl__btn--dark { background: #1e1e1e; border-color: #1e1e1e; color: #fff; }
+
+/* Skip: plain text, bottom right. */
+.od-skip { position: absolute; right: 28px; bottom: 24px; padding: 8px 10px; border-radius: 8px; color: rgba(30, 30, 30, .55); font-size: 13px; line-height: 18px; }
+.od-skip:hover { color: rgba(30, 30, 30, .85); }
+.od button:focus-visible { outline: 2px solid rgba(38, 40, 44, .55); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .od-bar__caret b, .od-dr__endcaret { animation: none; } }
+
+/* The line of each part (24 px Light, white 85%, spaced 8, right above the pager), and the pager at the foot of the stage: four dashes, the current part's long and solid, the others short and faint
+   (Figma 1405:11528 and 1281:3330: 4 px round-capped lines, 43 × 4 solid white with a soft inner shadow / 12 × 4 white at 23%, 10 px apart). Driven by the viewer's moves (classes), not by the story's clock. */
+.od-scene > .od-hint { width: 760px; padding-left: 8px; margin: -14.5px 0 0 -380px; opacity: 1; text-align: center; color: rgba(255, 255, 255, .85); font-size: 24px; font-weight: 300; line-height: 29px; letter-spacing: 8px; white-space: nowrap; transform: translate(var(--hx, 0px), var(--hy, 0px)); }
+/* the line comes up slowly, the whole line at once, in place (it does not slide with the picture); it goes all at once */
+.od-hint__char { display: inline-block; opacity: 0; transition: opacity .25s ease; }
+.od-hint.is-on .od-hint__char { opacity: 1; transition: opacity 2.2s ease .12s; }
+.od-hint.is-final .od-hint__char { transition: opacity 1.6s cubic-bezier(.4, 0, .25, 1); }   /* the last line leaves slowly, with the day and the pager */
+.od-scene > .od-pager { width: 200px; height: 4px; margin: -2px 0 0 -100px; display: flex; align-items: center; justify-content: center; gap: 10px; pointer-events: auto; }
+.od-pager__dash { position: relative; flex: none; width: 12px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .23); transition: width .5s cubic-bezier(.2, .8, .2, 1), background-color .4s ease; }
+.od-pager__dash::before { content: ""; position: absolute; inset: -12px -5px; }
+.od-pager__dash.is-on { width: 43px; background: #fff; box-shadow: inset -2px 1px 10.5px rgba(0, 0, 0, .25); }   /* (Figma: an inner shadow, black 25%, -2 / 1, blur 10.5) */
+.od-pager__dash:focus-visible { outline: 2px solid rgba(255, 255, 255, .9); outline-offset: 3px; }
+
+/* The welcome line typed at the end (Figma frame 32). Lit like the cover's ATA: a white glow and a violet under-glow, and a violet haze behind. */
+.od-finale { width: 640px; height: 58px; }
+.od-finale__glow { position: absolute; left: -90px; top: -52px; width: 760px; height: 160px; border-radius: 50%; background: radial-gradient(closest-side, rgba(150, 136, 222, .1), rgba(150, 136, 222, .035) 55%, rgba(150, 136, 222, 0)); opacity: 0; pointer-events: none; }
+.od-finale__text, .od-finale__caret { font: 300 48px/58px var(--ch-font-sans, 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif); letter-spacing: 20px; white-space: nowrap; color: rgba(255, 255, 255, .85);
+  text-shadow: 0 0 20px rgba(255, 255, 255, .28), 0 3px 10px rgba(115, 102, 179, .2); }
+.od-finale__text { position: relative; display: flex; }
+.od-finale__char { display: block; opacity: 0; }
+/* The line under the logo on the cover (Figma frame 1, 1412:13236): Noto Sans SC Light 36, spaced 12, white 85%, and plain — no glow, no haze. */
+.od-finale--cover { width: 300px; height: 52px; }
+.od-finale--cover .od-finale__text, .od-finale--cover .od-finale__caret { font-size: 36px; line-height: 52px; letter-spacing: 12px; text-shadow: none; }
+.od-finale__caret { position: absolute; left: 0; top: 0; opacity: 0; }

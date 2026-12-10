@@ -1,0 +1,29 @@
+html { scroll-behavior: smooth; }
+.nanyunhe-page { margin: 0; background: #f1f1f1; }
+.nanyunhe-main { padding: 0; }
+.spatial-project { position: relative; container-type: inline-size; width: min(100%, 1400px); aspect-ratio: 932 / 1107; margin: 0 auto; overflow: hidden; background: #f1f1f1; }
+.spatial-board { position: absolute; left: 1.07296137cqw; top: -6.43776824cqw; width: 97.85407725cqw; height: 69.20600858cqw; margin: 0; }
+.spatial-board img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.spatial-board a:focus-visible { outline: 2px solid #344d48; outline-offset: -2px; display: block; height: 100%; }
+.spatial-renderings { position: static; margin: 0; }
+.spatial-renderings h2 { position: absolute; left: 0; top: 62.76824034cqw; width: 100%; height: 3.86266094cqw; margin: 0; padding: 0 0 0 0.72103004cqw; color: #000; text-align: center; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; font-weight: 400; font-size: 2.57510730cqw; line-height: 3.86266094cqw; letter-spacing: 0.72103004cqw; }
+.render-frame { position: absolute; left: 12.23175966cqw; top: 67.91845494cqw; width: 75.53648069cqw; height: 39.27038627cqw; padding: 3.32618026cqw 1.71673820cqw; border-radius: 1.28755365cqw; background: #fff; overflow: hidden; box-sizing: border-box; }
+.render-viewport { width: 100%; height: 32.59428294cqw; overflow-x: auto; overflow-y: hidden; cursor: grab; scrollbar-width: none; touch-action: pan-x pan-y; }
+.render-viewport::-webkit-scrollbar { display: none; }
+.render-viewport:focus-visible { outline: 2px solid #344d48; outline-offset: 3px; }
+.render-viewport.is-dragging { cursor: grabbing; user-select: none; }
+.render-strip { display: flex; align-items: flex-start; width: max-content; height: 100%; gap: 0.74291845cqw; }
+.render-image { position: relative; margin: 0; flex: none; height: 32.59428294cqw; overflow: hidden; }
+.render-front { width: 72.70039571cqw; }
+.render-front img { position: absolute; width: 134.5%; height: 211.17%; max-width: none; left: -22.24%; top: -46.72%; }
+.render-exterior { width: 53.67191953cqw; }
+.render-exterior img { position: absolute; width: 106.88%; height: 124%; max-width: none; left: 0; top: -9.2%; }
+.render-interior { width: 46.25290966cqw; height: 32.58727564cqw; }
+.render-interior img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.spatial-next { padding-top: 24px; padding-bottom: 40px; }
+.spatial-next a { display: flex; justify-content: space-between; font-size: 18px; }
+.nanyunhe-page .project-footer { background: #f1f1f1; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.render-fourth { width: 52.65230498cqw; height: 31.57280852cqw; }
+.render-fourth img { position: absolute; left: 0; top: -9.12%; width: 100%; height: 117.91%; max-width: none; }

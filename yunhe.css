@@ -1,0 +1,38 @@
+html, body { margin: 0; background: #f1f1f1; }
+.yunhe-artboard {
+  position: relative;
+  isolation: isolate;
+  background: #f1f1f1;
+  overflow: hidden;
+  width: min(100%, 932px);
+  aspect-ratio: 932 / 4521;
+  margin-inline: auto;
+}
+.yunhe-artboard h2 { margin: 0; }
+.yunhe-layer {
+  position: absolute;
+  display: block;
+  left: calc(var(--x) * 100% / 932);
+  top: calc(var(--y) * 100% / 4521);
+  width: calc(var(--w) * 100% / 932);
+  height: calc(var(--h) * 100% / 4521);
+}
+.yunhe-texture { mix-blend-mode: multiply; }
+.yunhe-reader-title, .yunhe-back:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.yunhe-back:focus {
+  position: fixed;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  padding: 8px 12px;
+  color: #30271f;
+  background: #fff;
+}

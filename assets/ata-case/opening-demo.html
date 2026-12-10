@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>开场演示 · 预览</title>
+  <link rel="stylesheet" href="opening-demo.css">
+  <style>
+    html, body { height: 100%; margin: 0; background: #f1f1f1; font: 13px/1.4 -apple-system, 'PingFang SC', system-ui, sans-serif; }
+    /* The real diary sits behind the frosted mask, so the mask can be judged. */
+    #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+    .dev { position: fixed; left: 12px; top: 12px; z-index: 2147483600; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .86); box-shadow: 0 6px 24px rgba(0, 0, 0, .14); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #222; }
+    .dev button, .dev select { font: inherit; padding: 4px 10px; border: 1px solid rgba(0, 0, 0, .15); border-radius: 8px; background: #fff; cursor: pointer; }
+    .dev input[type=range] { width: 260px; }
+    .dev output { min-width: 150px; font-variant-numeric: tabular-nums; color: #555; }
+    .dev .sound-hint { color: #a35a00; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <iframe id="app" src="/assets/ata-case/" title="ATA"></iframe>
+  <div class="dev" id="dev">
+    <button id="replay" type="button">重播</button>
+    <button id="prev" type="button">‹ 上一段</button>
+    <button id="toggle" type="button">暂停</button>
+    <button id="next" type="button">下一段 ›</button>
+    <select id="speed" aria-label="速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <input id="scrub" type="range" min="0" max="55550" step="10" value="0" aria-label="进度">
+    <output id="where"></output>
+    <span class="sound-hint" id="soundHint">🔊 点一下页面任意处，开启声音和配乐</span>
+  </div>
+  <script src="opening-demo.js"></script>
+  <script>
+    const phases = [[0, '封面'], [200, 'logo 慢慢浮现'], [900, '字标「日程与记录」跟着浮现'], [2700, 'ATA 下面「旅行者，你好」整行慢慢浮现'], [5300, '这行字缓缓向上收起消失'], [6000, '淡淡的白色加号慢慢显出来'], [6900, '停一拍'], [7100, '慢慢隐掉'], [8000, '向右展开成输入条'], [9000, '语音波动从左边由短到长（这句话是说出来的）'], [10800, '打字'], [12100, '待确认卡弹出'], [13200, '第 1 段播完（停 3 秒自动下一段，也可划动）'], [14100, '下移 + 时间轴'], [15400, '鼠标点「确认加入日程」'], [16500, '卡片缩进日程'], [17600, '第一张卡飞向它的时间、落位'], [18550, '落位之后，其他四张卡一张接一张慢慢渐显'], [20550, '第 2 段播完'], [20750, '输入「修改…的时间」'], [21850, '鼠标点发送'], [22850, '输入条缩短 + 聊天框同步拉起'], [24550, '提问卡出现'], [25850, '鼠标拖滑条：一次拖到 +2 小时，停一下，再拉回 +1'], [32200, '第 3 段播完'], [32250, '聊天收起，日程右移'], [33650, '抽屉：细线变静止条（指针一直在走）'], [35550, '展开成事件栏'], [36550, '鼠标慢慢划过前三根栏：各亮一次'], [39350, '鼠标拉开把手'], [39950, '展开成列表，下面的小球同时向右张开成输入框'], [42150, '点开事件卡，剩余分钟在倒数'], [44250, '指针走到结束：自动完成'], [45050, '鼠标移开'], [45550, '抽屉收回成带小球的鼓起小面板，下面的输入框同时缩回小球'], [47550, '日程、进度条、四根小线和提示句一起缓缓淡去'], [49150, '淡完，舞台空 1 秒'], [50150, '字后面的淡紫色光升起，开始逐字浮现「旅行者，欢迎着陆」'], [53450, '最后一幕：这行字停 2.4 秒后自动结束']];
+    const $ = (id) => document.getElementById(id);
+    let demo = null, paused = false, ended = '';
+    function label(ms) { let name = phases[0][1]; for (const [at, text] of phases) if (ms >= at) name = text; return `${(ms / 1000).toFixed(1)} s · ${name}`; }
+    function start() {
+      demo?.close();
+      ended = ''; paused = false; $('toggle').textContent = '暂停';
+      // (endHold: false keeps the last picture on the page to look at; played for real, the demo ends by itself 2.4 s after it)
+      demo = ATAOpeningDemo.play({ holdBackground: false, reducedMotion: false, endHold: false, onClose: (result) => { ended = result === 'done' ? '（播完了，自动结束）' : '（点了「跳过」）'; } });
+      demo.rate(Number($('speed').value));
+    }
+    $('replay').onclick = start;
+    $('toggle').onclick = () => { if (!demo) return; paused = !paused; paused ? demo.pause() : demo.resume(); $('toggle').textContent = paused ? '继续' : '暂停'; };
+    $('prev').onclick = () => demo?.prev();
+    $('next').onclick = () => demo?.next();
+    $('speed').onchange = () => demo?.rate(Number($('speed').value));
+    $('scrub').oninput = () => { if (!demo) return; paused = true; demo.pause(); $('toggle').textContent = '继续'; demo.seek(Number($('scrub').value)); };
+    (function tick() { if (demo && !paused) $('scrub').value = demo.time(); $('where').textContent = ended || label(demo ? demo.time() : 0) + (demo && demo.waiting() >= 0 ? ' · 停在这张图上（3 秒后自动下一段，也可以划动 / 按 →）' : '') + (demo ? ` · 第 ${demo.segment() + 1} 段` : ''); requestAnimationFrame(tick); })();
+    // (browsers keep a page silent until it has had a click or a key press: the note goes away at the first one)
+    for (const name of ['pointerdown', 'keydown']) window.addEventListener(name, () => $('soundHint')?.remove(), { capture: true, once: true });
+    start();
+  </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+@font-face{font-family:YingzaoNoto;src:url(prototype/shimmer/assets/noto-sans-sc-400.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:YingzaoNoto;src:url(prototype/shimmer/assets/noto-sans-sc-700.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:YingzaoLi;src:url(assets/yingzao-2026/YingzaoLi.woff2);font-display:swap}
+@font-face{font-family:YingzaoBeiLi;src:url(assets/yingzao-2026/YingzaoBeiLi.woff2);font-display:swap}
+@font-face{font-family:YingzaoChenQi;src:url(assets/yingzao-2026/YingzaoChenQi.woff2);font-display:swap}
+@font-face{font-family:YingzaoSong;src:url(assets/yingzao-2026/YingzaoSong.woff2);font-display:swap}
+@font-face{font-family:YingzaoHan;src:url(assets/yingzao-2026/YingzaoHan.woff2);font-display:swap}
+.yingzao-layout{background:#f5f3f0;color:#5b4937}
+.yingzao-nav{position:sticky;top:var(--portfolio-header-height,82px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px max(24px,calc((100vw - 1280px)/2));background:#f5f3f0f5;border-bottom:1px solid #ded5c8;font:13px/1.6 YingzaoNoto,sans-serif;backdrop-filter:blur(10px)}
+.yingzao-nav div{display:flex;gap:26px;overflow:auto;scrollbar-width:none}.yingzao-nav a{flex-shrink:0;min-height:32px;display:flex;align-items:center;color:#775b3e;text-decoration:none;white-space:nowrap}.yingzao-nav a:hover,.yingzao-nav a[aria-current]{color:#9d542c;text-decoration:underline;text-underline-offset:7px}.yingzao-return{font-size:12px}
+.yingzao-main{max-width:1280px;margin:0 auto;background:#f5f3f0;overflow:clip}.yingzao-slide{position:relative;overflow:hidden;width:100%;scroll-margin-top:calc(var(--portfolio-header-height,82px) + 65px)}.yingzao-scene{position:absolute;left:0;top:0;transform-origin:top left;font-family:YingzaoNoto,sans-serif;color:#111;line-height:1.5;text-align:left}.yingzao-scene img{vertical-align:middle}.yingzao-scene [class*="Source_Han_Sans_CN"]{font-family:YingzaoNoto,sans-serif}.yingzao-scene [class*="Source_Han_Sans_CN:Bold"]{font-weight:700}.yingzao-scene [class*="STLiti"]{font-family:STLiti,LiSu,serif}.yingzao-scene [class*="STFangsong"]{font-family:STFangsong,FangSong,serif}
+.yingzao-scroll{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab;scrollbar-width:thin;scrollbar-color:#ae8b65 #e8dfd4}.yingzao-scroll:active{cursor:grabbing}.yingzao-scroll-track{position:relative}.yingzao-scroll img{user-select:none;-webkit-user-drag:none}.yingzao-scroll:focus-visible,.yingzao-scroll-hint:focus-visible{outline:2px solid #7d6545;outline-offset:-3px}.yingzao-scroll::-webkit-scrollbar{height:7px}.yingzao-scroll::-webkit-scrollbar-track{background:#e8dfd4}.yingzao-scroll::-webkit-scrollbar-thumb{background:#ae8b65;border-radius:5px}
+.yingzao-scroll-hint{position:fixed;right:clamp(18px,4vw,64px);top:56%;z-index:25;width:80px;height:64px;padding:10px;border:0;background:transparent;color:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility .45s;filter:drop-shadow(0 2px 3px #00000050);cursor:pointer}.yingzao-scroll-hint svg{width:100%;height:100%;display:block}.yingzao-scroll-hint.is-visible{opacity:.72;visibility:visible;pointer-events:auto}.yingzao-scroll-hint.is-visible svg{animation:yingzao-nudge 1.65s cubic-bezier(.16,1,.3,1) infinite}.yingzao-scroll-hint:hover{opacity:.85}
+@keyframes yingzao-nudge{0%,100%{transform:translateX(-5px)}45%{transform:translateX(8px)}65%{transform:translateX(5px)}}
+@media(max-width:760px){.yingzao-nav{padding:8px 16px;gap:0}.yingzao-return{display:none!important}.yingzao-nav div{width:100%;gap:22px}.yingzao-nav a{font-size:12px;min-height:38px}.yingzao-scroll-hint{width:58px;height:52px;right:12px}.case-footer{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.yingzao-scroll-hint{transition:none}.yingzao-scroll-hint.is-visible svg{animation:none}}
+.yingzao-scene [class*="STLiti"],.yingzao-scene [class*="LiSu"],.yingzao-scene [class*="FZJinLS"]{font-family:YingzaoLi,serif}
+.yingzao-scene [class*="FZYiYingBei"]{font-family:YingzaoBeiLi,serif}
+.yingzao-scene [class*="FZChenQi"]{font-family:YingzaoChenQi,serif}
+.yingzao-scene [class*="STFangsong"],.yingzao-scene [class*="FZYaSong"],.yingzao-scene [class*="STSong"],.yingzao-scene [class*="Source_Serif"]{font-family:YingzaoSong,serif}
+.yingzao-scene [class*="Source_Han_Sans_CN"]{font-family:YingzaoHan,sans-serif}
+.yingzao-scene img.object-bottom{object-fit:cover}
+.yingzao-scene [class*="text-[26."]{white-space:nowrap}
+
+.yingzao-paired-panel{position:absolute;top:0;width:931px;height:543px}
+.yingzao-architecture-module{padding:28px 5.6% 44px;background:#f7f4ef}
+.yingzao-architecture-module>.yingzao-scroll{border:1px solid #e6ddd5b3;border-radius:14px;background:#ffffffa6;isolation:isolate}
+.yingzao-scene [hidden]{display:none!important}
+.yingzao-scene .yingzao-heading-pair{position:absolute;display:flex;align-items:baseline;gap:16px;flex-wrap:nowrap;line-height:1.3;text-align:left;z-index:2}
+.yingzao-scene .yingzao-heading-pair h2{position:static;flex:0 0 auto;margin:0;white-space:nowrap;font:var(--heading-size)/1.25 YingzaoLi,serif;letter-spacing:.06em;color:var(--heading-color)}
+.yingzao-scene .yingzao-heading-pair p{position:static;flex:0 1 auto;margin:0;font:14px/1.4 YingzaoHan,sans-serif;letter-spacing:0;color:var(--heading-color);opacity:.78;overflow-wrap:normal;word-break:normal}
+@font-face{font-family:YingzaoCoverSerif;src:url(assets/yingzao-2026/cover/SourceSerifPro-Light.woff2) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:YingzaoCoverSerif;src:url(assets/yingzao-2026/cover/SourceSerifPro-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+.yingzao-scene .yingzao-cover-glyph{position:absolute;display:block;max-width:none;pointer-events:none}
+.yingzao-scene [data-node-id="2274:20325"]{padding-top:24.389px;font-synthesis:none}
+.yingzao-scene [data-node-id="2274:20325"] p{margin:0;line-height:24.389px;white-space:pre}
+.yingzao-scene [data-node-id="2274:20323"]{font-size:40.359px;line-height:normal;white-space:nowrap;font-synthesis:none}
+.yingzao-scene .yingzao-cover-translation{font-family:YingzaoCoverSerif,serif;font-weight:300;top:428.127px;width:459.681px;line-height:15px;white-space:nowrap}
+.yingzao-scene [data-node-id="2274:20326"]{font-family:YingzaoCoverSerif,serif;font-weight:400;top:498.922px;line-height:20px;white-space:nowrap}
+@media(max-width:760px){.yingzao-architecture-module{padding:22px 16px 28px}}
+
+.yingzao-architecture-heading{display:flex;align-items:baseline;gap:14px;margin:0 0 24px;color:#5a7676}
+.yingzao-architecture-heading h2{display:flex;align-items:center;gap:10px;margin:0;font:26px/1.3 YingzaoLi,serif;letter-spacing:.06em;white-space:nowrap}
+.yingzao-architecture-heading h2:before{content:"";display:block;width:16px;height:9px;border-radius:3px;background:#657d7d}
+.yingzao-architecture-heading p{margin:0;font:14px/1.4 YingzaoHan,sans-serif;color:#8e816d}
+#interface .yingzao-scroll{background:#fff}
+.yingzao-continuation{background:transparent}
+@media(max-width:760px){.yingzao-architecture-heading{flex-wrap:wrap;gap:6px;margin-bottom:18px}.yingzao-architecture-heading h2{font-size:21px}.yingzao-architecture-heading p{font-size:11px;margin-left:26px}}
+
+.yingzao-scene .yingzao-pill-label{display:flex;align-items:center;justify-content:center;font-family:YingzaoHan,sans-serif;font-size:9.265px;line-height:1.2;letter-spacing:0;white-space:nowrap;word-break:normal;transform:none;text-align:center}
+.yingzao-scene .yingzao-table-label{width:max-content;height:auto;white-space:nowrap;letter-spacing:0;line-height:14px}
+.yingzao-scene .yingzao-table-summary{font-size:7.412px;line-height:11px;letter-spacing:0;height:auto;word-break:normal;overflow-wrap:anywhere}
+.yingzao-scene .yingzao-readable-note{position:absolute;font:11.3px/18px YingzaoLi,serif;letter-spacing:0;color:#6b4529;white-space:normal;word-break:normal}
+.yingzao-scene .yingzao-readable-note p,.yingzao-scene .yingzao-flow-note p{font:inherit;line-height:inherit;letter-spacing:inherit;margin:0 0 4px;white-space:normal}
+.yingzao-scene .yingzao-category-note{left:79px;top:210px;width:132px}
+.yingzao-scene .yingzao-account-note{left:612.5px;top:405px;width:178px;font-size:10px;line-height:12.5px}
+.yingzao-scene .yingzao-flow-note{height:auto;letter-spacing:0;white-space:normal;word-break:normal;overflow-wrap:normal;line-height:16px}
+.yingzao-scene [data-node-id="2274:20060"]{top:125px;font-size:10.5px;line-height:14px;width:330px}
+.yingzao-scene [data-node-id="2274:20070"]{width:132px;font-size:11.5px;line-height:16px}
+.yingzao-scene [data-node-id="2274:20075"]{width:142px;font-size:10.3px;line-height:14.5px}
+
+/* Transparent paintings and device mockups cast a contour shadow, never a box. */
+.yingzao-scene {isolation:isolate;}
+.yingzao-scene .yingzao-alpha-shadow {
+ box-shadow:none;
+ filter:var(--yingzao-shadow);
+}

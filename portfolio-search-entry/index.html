@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="按项目名称或设计方向搜索杨博语的作品集。">
+  <title>搜索作品 · 杨博语的作品集</title>
+  <link rel="stylesheet" href="welcome.css?v=20261201-input-focus">
+<link rel="stylesheet" href="../cursor-photons.css?v=20261129-restored">
+<script src="../hero-photons.js?v=20261129-restored" defer></script>
+<link rel="stylesheet" href="../cta-glint.css?v=20261130-border2">
+<script src="../cta-glint.js?v=20261130-1" defer></script>
+<link rel="stylesheet" href="../contact-dialog.css?v=20261130-all">
+<script src="../about-contact.js?v=20261130-all" defer></script>
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body>
+<canvas class="hero-photons page-cursor-photons" aria-hidden="true"></canvas>
+  <div class="welcome-page">
+    <header class="welcome-header">
+      <a class="brand" href="/">我的作品集</a>
+      <nav aria-label="主导航">
+        <a href="/#work">作品</a>
+        <a href="/about">关于我</a>
+        <a class="contact-nav-link" href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">联系我</a>
+      </nav>
+    </header>
+    <main>
+      <section class="welcome-intro" aria-labelledby="welcome-title">
+        <h1 id="welcome-title">欢迎来到<span>我的作品集</span></h1>
+        <p class="welcome-subtitle" id="search-scope"><span>目前只支持搜索项目经验和设计方向。</span> <span>更多功能，主人还在奋力开发中……</span></p>
+        <form class="search-form" action="../index.html" method="get" aria-label="搜索作品">
+          <label class="sr-only" for="portfolio-question">你想查看的内容</label>
+          <textarea id="portfolio-question" rows="2" placeholder="输入项目名称或设计方向" name="q" maxlength="200" aria-describedby="search-scope search-hint"></textarea>
+          <div class="search-bottom">
+            <p id="search-hint">例如 PicTalkoo、交互设计、AI 产品</p>
+            <button class="send-button" type="submit" aria-label="搜索作品"><img src="../assets/home-refresh/36988.svg" width="24" height="24" alt=""></button>
+          </div>
+        </form>
+        <div class="suggestions" aria-label="按设计方向搜索">
+          <button type="button" data-query="交互作品">交互作品</button>
+          <button type="button" data-query="AI 作品">AI 作品</button>
+          <button type="button" data-query="设计方向">设计方向</button>
+        </div>
+      </section>
+      <section class="recent-projects" aria-labelledby="recent-title">
+        <div class="recent-heading"><h2 id="recent-title">近期项目</h2></div>
+        <p class="search-status" role="status" aria-live="polite"></p>
+        <div class="recent-grid"><article class="recent-card"><a href="/shimmer"><img src="/_fast/33fdd0c988acc3c43d175d5d.webp" srcset="/_fast/33fdd0c988acc3c43d175d5d.webp 440w, /_fast/9a1efaad66af2a0fe11b13da.webp 840w, /_fast/893381d0a86d7ec54988ad78.webp 1220w" sizes="(max-width: 700px) calc(100vw - 40px), 405px" alt="Shimmer 智能平台 项目封面" width="403" height="193"><div class="recent-card-caption"><h3>Shimmer 智能平台</h3><div class="project-tags"><span>企业产品</span><span>AI 创作</span><span>交互原型</span></div></div></a></article><article class="recent-card"><a href="/ata"><img src="/_fast/6bb66ff374fe563aea6b7dd5.webp" srcset="/_fast/6bb66ff374fe563aea6b7dd5.webp 440w, /_fast/a9b2aa20a0c63f0044111e0f.webp 840w, /_fast/0e1b8534e7cd3c0dfc636886.webp 1220w" sizes="(max-width: 700px) calc(100vw - 40px), 405px" alt="ATA · 跨端 AI 日程工具 项目封面" width="403" height="193"><div class="recent-card-caption"><h3>ATA · 跨端 AI 日程工具</h3><div class="project-tags"><span>跨端体验</span><span>AI 协作</span><span>真实交互</span></div></div></a></article><article class="recent-card"><a href="/pictalkoo"><img src="/_fast/b686b2a320d9a9cf312d04ae.webp" srcset="/_fast/b686b2a320d9a9cf312d04ae.webp 440w, /_fast/e8088b79b5ed5a36534a8184.webp 840w, /_fast/a7da879112805e6a8457df02.webp 1220w" sizes="(max-width: 700px) calc(100vw - 40px), 405px" alt="PicTalkoo 项目封面" width="403" height="193"><div class="recent-card-caption"><h3>PicTalkoo儿童AI玩具</h3><div class="project-tags"><span>产品定义</span><span>交互系统</span><span>测试迭代</span></div></div></a></article></div>
+        <p class="search-more" hidden></p>
+      </section>
+    </main>
+    <footer class="welcome-footer">
+      <p>从作品了解我的设计思考。</p>
+      <a href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">2918670981@qq.com</a>
+    </footer>
+  </div>
+  <script src="welcome.js?v=20261201-nav"></script>
+</body>
+</html>

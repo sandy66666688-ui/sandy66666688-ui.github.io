@@ -1,0 +1,81 @@
+/* The account layer follows ATA's existing paper, ink and sage palette. */
+.ata-account-trigger { min-height: 38px; padding: 7px 12px; white-space: nowrap; font-size: .76em; }
+.ata-cloud-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: -2px 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,253,249,.66); }
+.ata-sync-status { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; color: var(--ink); background: transparent; text-align: left; font-size: .79em; font-weight: 650; }
+.ata-sync-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.ata-cloud-strip[data-state="synced"] .ata-sync-dot, .ata-popover-status[data-state="synced"] .ata-sync-dot { background: #668668; }
+.ata-cloud-strip[data-state="syncing"] .ata-sync-dot, .ata-cloud-strip[data-state="pending"] .ata-sync-dot, .ata-popover-status[data-state="syncing"] .ata-sync-dot, .ata-popover-status[data-state="pending"] .ata-sync-dot { background: #ad8445; }
+.ata-cloud-strip[data-state="error"] .ata-sync-dot, .ata-cloud-strip[data-state="conflict"] .ata-sync-dot, .ata-cloud-strip[data-state="expired"] .ata-sync-dot, .ata-popover-status[data-state="error"] .ata-sync-dot, .ata-popover-status[data-state="conflict"] .ata-sync-dot { background: #aa5948; }
+.ata-sync-scope { color: var(--muted); font-size: .71em; }
+.ata-env-badge { margin-left: auto; border: 1px solid #dfcba0; border-radius: 4px; padding: 1px 6px; color: #806a3f; background: #fbf2dc; font-size: .64em; white-space: nowrap; }
+.ata-account-backdrop { position: fixed; z-index: 45; inset: 0; display: flex; justify-content: center; align-items: center; padding: 24px; background: rgba(46,43,39,.34); backdrop-filter: blur(3px); }
+.ata-account-backdrop[hidden], .ata-account-dialog [hidden], .ata-cloud-strip [hidden] { display: none !important; }
+.ata-account-dialog { width: min(660px,100%); max-height: calc(100vh - 48px); overflow: auto; padding: 28px; background: var(--paper); box-shadow: 0 24px 80px rgba(46,43,39,.24); }
+.ata-account-dialog .sheet-header { margin-bottom: 18px; }
+.ata-account-dialog h2 { font-size: clamp(1.3rem,2.6vw,1.8rem); }
+.ata-account-dialog button:disabled { cursor: wait; opacity: .6; transform: none; }
+.ata-environment-note { border-left: 3px solid var(--ochre); padding: 8px 12px; background: var(--amber-soft); color: #78643e; font-size: .78em; }
+.ata-section-title { margin: 0 0 10px; font-size: 1.04em; font-weight: 650; }
+.ata-account-help, .ata-setup-steps { color: var(--muted); font-size: .83em; line-height: 1.65; }
+.ata-auth-switch { margin: 0 0 16px; }
+.ata-auth-form { display: grid; gap: 15px; margin-top: 20px; }
+.ata-auth-field { display: grid; gap: 7px; font-size: .84em; font-weight: 600; }
+.ata-auth-field input { width: 100%; min-width: 0; min-height: 45px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 1em; font-weight: 400; }
+.ata-auth-form > .primary-button { margin-top: 3px; }
+.ata-auth-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 14px; }
+.ata-auth-links .text-button { white-space: normal; text-align: left; }
+.ata-account-feedback { margin: 18px 0 0; padding: 10px 12px; border-radius: 7px; color: #49614e; background: #e5eddf; font-size: .83em; overflow-wrap: anywhere; }
+.ata-account-feedback.is-error, .ata-inline-error { color: #894936; background: #f7e8df; }
+.ata-inline-error { margin: 10px 0 0; padding: 8px; border-radius: 5px; font-size: .82em; overflow-wrap: anywhere; }
+.ata-account-identity { display: grid; gap: 3px; margin-bottom: 17px; overflow-wrap: anywhere; }
+.ata-account-identity strong { font-size: .94em; }
+.ata-sync-detail { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,253,249,.8); }
+.ata-sync-detail strong { font-size: .88em; }
+.ata-sync-detail > p { margin: 6px 0 0; }
+.ata-account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.ata-account-actions button { white-space: normal; }
+.ata-migration-note { margin-top: 24px; padding: 18px; border: 1px solid #ded1af; border-radius: 10px; background: var(--amber-soft); }
+.ata-migration-note > p { margin-bottom: 10px; font-size: .84em; }
+.ata-signout { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ata-signout > p { font-size: .84em; }
+.ata-setup-steps { padding-left: 22px; }
+.ata-setup-steps li { margin: 9px 0; overflow-wrap: anywhere; }
+.ata-conflicts { margin-top: 24px; }
+.ata-conflict-card { margin-top: 14px; padding: 15px; border: 1px solid #dcc5b9; border-radius: 10px; background: var(--card); }
+.ata-conflict-compare { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.ata-conflict-version { min-width: 0; padding: 12px; border-radius: 7px; background: var(--paper); overflow-wrap: anywhere; }
+.ata-conflict-version h4 { margin: 0 0 10px; color: var(--muted); font-size: .73em; font-weight: 600; }
+.ata-conflict-version strong { font-size: .88em; }
+.ata-conflict-version .ata-account-help { margin: 7px 0; }
+.ata-conflict-content { max-height: 220px; margin: 10px 0 0; overflow: auto; white-space: pre-wrap; font-size: .8em; }
+.ata-deleted-version, .ata-deletion-warning { color: #894936; font-size: .81em; }
+.ata-deletion-warning { margin-top: 12px; margin-bottom: 0; }
+.ata-conflict-card > .ata-account-help { margin-top: 10px; margin-bottom: 0; }
+/* Signed-in account panel attached to the account button. Same spec as the
+   日/周/半月 switch: the panel is the track, rows are its options, and the
+   primary action takes the selected look. */
+.ata-account-popover { position: fixed; z-index: 44; display: grid; gap: 1px; width: min(260px, calc(100vw - 16px)); overflow: auto; padding: 2px; border: 1px solid #dae3e7; border-radius: 7px; color: #5b707a; background: #e9eff2; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.ata-account-popover[hidden] { display: none !important; }
+.ata-popover-identity { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 8px; padding: 4px 8px; }
+.ata-popover-avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #fff; background: #294e5c; font-size: .73em; font-weight: 550; }
+.ata-popover-copy { display: grid; gap: 2px; min-width: 0; }
+.ata-popover-email { overflow: hidden; color: #294e5c; font-size: .73em; font-weight: 550; white-space: nowrap; text-overflow: ellipsis; }
+.ata-popover-status { display: flex; align-items: center; gap: 6px; font-size: .68em; }
+.ata-popover-row { display: block; width: 100%; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 5px; color: #5b707a; background: transparent; box-shadow: none; text-align: left; font-size: .73em; font-weight: 550; }
+.ata-popover-row:hover:not(.primary-button) { background: #f3f7f8; }
+/* Scoped so the global .primary-button rules loaded later cannot restyle the selected row. */
+html:not(.workspace-wide) .ata-account-popover .ata-popover-row.primary-button, html:not(.workspace-wide) .ata-account-popover .ata-popover-row.primary-button:hover { min-height: 32px; border-radius: 5px; color: #294e5c; background: #fff; box-shadow: 0 1px 5px #27363c10; font-weight: 550; transform: none; }
+.ata-popover-confirm { padding: 4px 8px 2px; font-size: .7em; line-height: 1.6; }
+.ata-popover-confirm p { margin: 0 0 4px; }
+.ata-account-popover .ata-inline-error { margin: 0 4px; }
+.ata-account-popover button:disabled { cursor: wait; opacity: .6; }
+@media (pointer: coarse) { .ata-popover-row, html:not(.workspace-wide) .ata-account-popover .ata-popover-row.primary-button { min-height: 44px; } }
+.desktop-capture .ata-cloud-strip, .desktop-capture .ata-account-trigger, .desktop-capture .ata-account-popover { display: none; }
+@media (max-width: 680px) {
+  .topbar-actions { gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .ata-account-trigger { padding: 7px 9px; }
+  .ata-account-backdrop { padding: 12px; }
+  .ata-account-dialog { max-height: calc(100vh - 24px); padding: 20px; }
+  .ata-sync-scope { flex-basis: 100%; order: 3; }
+  .ata-conflict-compare { grid-template-columns: minmax(0,1fr); }
+}

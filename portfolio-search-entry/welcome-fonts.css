@@ -1,0 +1,9 @@
+/* Font families and weights read from Figma 3129:10498. */
+@font-face{font-family:'Noto Serif SC';font-style:normal;font-weight:600;font-display:swap;src:url('assets/search-serif-600.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:400;font-display:swap;src:url('assets/search-sans-400.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:500;font-display:swap;src:url('assets/search-sans-500.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:700;font-display:swap;src:url('assets/search-sans-700.woff2') format('woff2');}
+@font-face{font-family:'Source Han Sans CN';font-style:normal;font-weight:500;font-display:swap;src:url('assets/search-source-han-500.woff2') format('woff2');}
+@font-face{font-family:'Source Han Sans CN';font-style:normal;font-weight:700;font-display:swap;src:url('assets/search-source-han-700.woff2') format('woff2');}
+@font-face{font-family:'Roboto Mono';font-style:normal;font-weight:400;font-display:swap;src:url('assets/search-mono-400.woff2') format('woff2');}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url('../assets/fonts/Inter-500.ttf') format('truetype');}

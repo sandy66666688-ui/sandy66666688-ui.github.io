@@ -1,0 +1,98 @@
+@import url("welcome-fonts.css?v=20261130-figma-fonts");
+:root {color-scheme:light;--ink:#252825;--muted:#6b6f69;}
+* {box-sizing:border-box;}
+html {background:#f0f6f5;scrollbar-color:#9ababb #f5faf9;}
+body {margin:0;color:var(--ink);font-family:'Noto Sans SC','PingFang SC',sans-serif;-webkit-font-smoothing:antialiased;}
+a {color:inherit;text-decoration:none;}
+button,textarea {font:inherit;}
+a,button {-webkit-tap-highlight-color:transparent;}
+:where(a,button):focus-visible {outline:2px solid #318b94;outline-offset:5px;}
+::selection {background:#c2e9e4;color:#243e3c;}
+.welcome-page {max-width:1920px;min-height:960px;margin:0 auto;border-radius:24px;overflow:clip;background:linear-gradient(180.413deg,#fff 12.252%,#f5fffd96 71.587%);display:flex;flex-direction:column;}
+.welcome-header {padding:38px 56px 0;min-height:88px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;}
+.brand {font-size:18px;line-height:1.45;font-weight:700;}
+.welcome-header nav {display:flex;gap:30px;font-size:14px;line-height:1.45;color:#55564f;}
+.welcome-header .contact-nav-link {color:#202124;font-weight:500;}
+.welcome-header a:hover {color:#318b94;}
+main {flex:1;}
+.welcome-intro {padding-top:87px;margin:auto;width:min(700px,calc(100% - 48px));text-align:center;}
+h1 {margin:0;font:600 48px/1.45 'Noto Serif SC','Songti SC',serif;}
+h1 span {color:#000;}
+.welcome-subtitle {font-size:16px;line-height:1.45;color:var(--muted);margin:16px 0 42px;}
+.welcome-subtitle span {display:inline-block;max-width:100%;}
+.search-form {background:#fff;border-radius:20px;height:94px;padding:22px 22px 18px 24px;border:.5px solid #dbecec;box-shadow:0 4px 4px #00000005,0 15px 35px #56898a17;position:relative;text-align:left;}
+.search-form:focus-within {box-shadow:0 15px 35px #56898a17,0 0 0 1px #bededc;}
+textarea {display:block;width:calc(100% - 50px);height:28px;min-height:28px;resize:none;border:0;padding:0;margin:0;background:transparent;color:var(--ink);font-size:18px;line-height:26px;caret-color:#318b94;outline:none;}
+textarea::placeholder {color:#696c65;opacity:1;}
+.search-bottom p {font-size:12px;line-height:1.45;color:#6b6f69;margin:10px 50px 0 0;}
+.send-button {position:absolute;right:22px;top:34px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:linear-gradient(90deg,#000 50%,#b7fbff 180.95%);cursor:pointer;}
+.send-button img {width:24px;height:24px;}
+.send-button:hover {filter:brightness(.95);}
+.send-button:disabled {opacity:.5;cursor:wait;}
+.suggestions {display:flex;justify-content:center;gap:10px;margin-top:25px;flex-wrap:wrap;}
+.suggestions button {border:1px solid #dee9e9;border-radius:99px;background:white;padding:11px 18px;font-size:14px;line-height:1.45;color:#52534e;cursor:pointer;}
+.suggestions button:hover {background:#edf8f6;border-color:#98c9c7;}
+.recent-projects {width:min(1056px,calc(100% - 80px));margin:112px auto 42px;}
+.recent-heading {display:flex;align-items:center;justify-content:space-between;gap:20px;}
+.recent-heading h2 {font-size:24px;line-height:1.45;font-weight:700;color:#313131;margin:0 0 18px;}
+.all-projects {font-size:12px;color:#687b7c;}
+.recent-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;align-items:start;}
+.recent-card {min-width:0;}
+
+.recent-card img {display:block;width:100%;height:auto;aspect-ratio:325/159;object-fit:cover;border-radius:12px;}
+.recent-card-caption {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:65px;}
+.recent-card h3 {font-size:14px;font-weight:500;line-height:1.5;margin:0;color:#192426;}
+.project-tags {display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;}
+.project-tags span {font-size:7px;border:1px solid #ded6df;color:#67576b;border-radius:99px;padding:3px 6px;white-space:nowrap;}
+.search-status {font-size:14px;line-height:1.8;margin:0 0 20px;color:#526c70;}
+.search-status:empty {display:none;}
+.recent-projects.has-results .recent-card {margin-top:0;}
+.recent-projects.has-results .recent-grid {row-gap:24px;}
+.search-more {font-size:14px;line-height:1.8;}
+.search-more a {text-decoration:underline;text-underline-offset:4px;}
+.welcome-footer {margin:0 56px;border-top:1px solid #e3e3df;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:62px;padding:18px 0 20px;color:#6c6d67;font-size:12px;line-height:1.45;}
+.welcome-footer p {margin:0;}
+.welcome-footer a {color:#353a32;font-size:13px;}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+@media(min-width:1600px) {.welcome-page{min-height:100svh;}}
+@media(max-width:1100px) {.recent-projects{width:calc(100% - 80px);}.recent-card-caption{display:block;padding-top:16px;}.project-tags{justify-content:flex-start;margin-top:10px;}}
+@media(max-width:700px) {
+ .welcome-page{border-radius:0;min-height:100svh;}.welcome-header{padding:24px 20px 0;min-height:70px;gap:12px;}.brand{font-size:15px;}.welcome-header nav{gap:14px;font-size:12px;}
+ .welcome-intro{padding-top:60px;width:calc(100% - 40px);}h1{font-size:clamp(26px,6.3vw,40px);}.welcome-subtitle{font-size:14px;margin:20px 0 30px;}
+ .search-form{height:118px;padding:20px 18px;}.send-button{right:18px;top:55px;}textarea{font-size:15px;width:100%;}.search-bottom p{margin-top:18px;max-width:235px;}
+ .suggestions{gap:7px;margin-top:22px;}.suggestions button{font-size:12px;padding:10px 12px;}
+ .recent-projects{width:calc(100% - 40px);margin:70px auto 30px;}.recent-heading h2{font-size:22px;}.recent-grid{grid-template-columns:1fr;gap:24px;}.recent-card:nth-child(2){margin-top:0;}.recent-card-caption{display:flex;padding-top:8px;}.project-tags{margin:0;}
+ .welcome-footer{margin:0 20px;flex-wrap:wrap;gap:10px;font-size:11px;}.welcome-footer a{font-size:12px;}
+}
+
+/* The elevated Figma card is an interaction state, not an uneven default row. */
+.recent-card {position:relative;--lift-tilt:-1.5deg;}
+.recent-card:nth-child(even) {--lift-tilt:1.5deg;}
+.recent-card > a {display:block;border-radius:12px;}
+.recent-card img {
+ transform:translateY(0) rotate(0) scale(1);
+ transform-origin:50% 70%;
+ transition:transform 520ms cubic-bezier(.2,1.4,.35,1),box-shadow 350ms ease;
+}
+.recent-card:focus-within {z-index:1;}
+.recent-card:focus-within img {
+ transform:translateY(-24px) rotate(var(--lift-tilt)) scale(1.025);
+ box-shadow:0 20px 30px -18px #26444445;
+}
+@media(hover:hover) and (pointer:fine) {
+ .recent-card:hover {z-index:1;}
+ .recent-card:hover img {transform:translateY(-24px) rotate(var(--lift-tilt)) scale(1.025);box-shadow:0 20px 30px -18px #26444445;}
+}
+.recent-card > a:active img {transform:translateY(-12px) rotate(0) scale(1.01);}
+@media(prefers-reduced-motion:reduce) {
+ .recent-card img {transition:none;}
+ .recent-card:focus-within img,.recent-card:hover img,.recent-card > a:active img {transform:none;}
+}
+
+/* Figma typography: use actual supplied weights; never synthesize a missing face. */
+body{font-synthesis:none;font-weight:400;letter-spacing:0}
+#welcome-title{font-family:'Noto Serif SC',serif;font-weight:600;letter-spacing:0}
+.recent-heading h2{font-family:'Source Han Sans CN','Noto Sans SC',sans-serif;font-weight:700}
+.recent-card h3{font-family:'Source Han Sans CN','Noto Sans SC',sans-serif;font-weight:500;line-height:20.73px}
+.recent-card a[href="../ata.html"] h3{font-family:Inter,'Noto Sans SC',sans-serif;font-size:15.94365px}
+.project-tags span{font-family:'Roboto Mono','Noto Sans SC',monospace;font-weight:400;font-size:6.645px;line-height:9.3px}

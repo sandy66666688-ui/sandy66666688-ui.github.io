@@ -1,0 +1,841 @@
+/* Window shell, schedule event cards and detail card of the Figma 主窗口 (699:1958, ui调优).
+   Written in Figma pixels; every length is `calc(N * var(--u))`, where --u is one Figma pixel of the
+   1069-wide window. Narrow layouts keep --u at 1px, so the event card also serves them.
+   Event card: 日程卡/事件 (654:1513), 提醒标签 (652:1304), 草稿 (597:6721). */
+
+:root {
+  --u: 1px;
+  --ch-font-sans: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --ch-font-serif-latin: 'Playfair Display', Didot, 'Bodoni 72', serif;
+  --ch-font-serif-cjk: 'Noto Serif SC', 'Songti SC', STSong, serif;
+  --ink-1: #1e1e1e; --ink-2: #323232; --ink-3: #444444; --ink-4: #575757; --ink-5: #8a93a0;
+  --fog-fill: rgba(255, 255, 255, .6);
+  --fog-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2);
+}
+
+/* Event colours (变量集合「事件色」): bar, handles, highlights and the reminder chip follow the event. */
+:root { --evc-color: var(--category-other, #2b2b2b); --evc-color-32: #2b2b2b52; --evc-color-12: #2b2b2b1f; }
+
+/* One minute of the timeline: 82.355 Figma px per hour on the wide workspace, 2px per minute elsewhere. */
+.timeline-content { --minute: calc(calc(2 * var(--u)) * var(--zoom, 1)); }
+html.workspace-wide .timeline-content { --minute: calc(1.37258 * var(--u) * var(--zoom, 1)); }
+
+/* ============================ 日程卡 · event card ============================ */
+html[data-shell] .timeline-task.evc, .evc-draft {
+  --cu: var(--u);
+  --evc-r: calc(8 * var(--u));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(20 * var(--u));
+  min-height: 0;
+  padding: calc(8 * var(--u));
+  border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .1);
+  border-radius: var(--evc-r);
+  background: linear-gradient(90deg, rgba(255, 255, 255, .56) 0%, rgba(255, 248, 246, .4) 100%) border-box !important;
+  -webkit-backdrop-filter: blur(calc(24 * var(--u)));
+  backdrop-filter: blur(calc(24 * var(--u)));
+  box-shadow: inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), 0 calc(4 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .05);
+  color: var(--ink-1);
+  font-family: var(--ch-font-sans);
+  font-size: calc(12 * var(--cu));
+  text-align: left;
+  overflow: visible;
+  transition: background-color .12s, box-shadow .12s;
+}
+/* Narrow layouts share the columns evenly; the wide workspace uses fixed 116-wide columns, 10 apart. */
+html[data-shell] .timeline-task.evc, .evc-draft { left: calc(var(--col) / var(--cols) * 100% + calc(4 * var(--u))); width: calc(100% / var(--cols) - calc(8 * var(--u))); }
+.evc-draft { position: absolute; z-index: 3; }
+.timeline-drafts { pointer-events: none; }
+.timeline-drafts > * { pointer-events: auto; }
+html[data-shell] .timeline-task.evc::before, html[data-shell] .timeline-task.evc::after { display: none; }
+html[data-shell] .timeline-task.evc .evc__main { flex: none; display: flex; align-items: stretch; gap: calc(8 * var(--u)); overflow: hidden; }
+html[data-shell] .timeline-task.evc .evc__bar { flex: none; width: calc(3 * var(--u)); border-radius: calc(1.5 * var(--u)); background: var(--evc-color); }
+html[data-shell] .timeline-task.evc .evc__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--u)); overflow: hidden; }
+html[data-shell] .timeline-task.evc .evc__title { margin: 0; letter-spacing: 0; font: 500 calc(12 * var(--cu))/calc(16 * var(--cu)) var(--ch-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-shell] .timeline-task.evc .evc__time, html[data-shell] .timeline-task.evc .evc__dur { display: block; margin: 0; letter-spacing: 0; font: 500 calc(10 * var(--cu))/calc(14 * var(--cu)) var(--ch-font-serif-latin); opacity: 1; white-space: pre; overflow: hidden; }
+html[data-shell] .timeline-task.evc .evc__notes { flex: 1 1 0; min-height: 0; overflow: hidden; }
+html[data-shell] .timeline-task.evc .evc__list { display: grid; gap: calc(4 * var(--u)); margin: 0; padding: 0; list-style: none; font: 400 calc(10 * var(--cu))/calc(16 * var(--cu)) var(--ch-font-sans); color: var(--ink-4); }
+/* A sub-item shows up to two lines, then “…”. */
+html[data-shell] .timeline-task.evc .evc__list li { position: relative; display: -webkit-box; padding-left: calc(10 * var(--u)); overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+html[data-shell] .timeline-task.evc .evc__list li::before { content: "•"; position: absolute; left: 0; }
+html[data-shell] .timeline-task.evc .task-state { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0, 0, 0, 0); }
+
+/* Tiers by card height (JS only attaches the class): <32 just “...”, then title, time, length, notes. */
+html[data-shell] .timeline-task.evc--tier-15, html[data-shell] .timeline-task.evc--tier-30 { padding-top: 0; padding-bottom: 0; justify-content: center; }
+html[data-shell] .timeline-task.evc--tier-15 { --evc-r: calc(4 * var(--u)); --evc-lh: calc(10 * var(--u)); }
+html[data-shell] .timeline-task.evc--tier-30 { --evc-r: calc(6 * var(--u)); --evc-lh: calc(16 * var(--u)); }
+html[data-shell] .timeline-task.evc--tier-15 .evc__title, html[data-shell] .timeline-task.evc--tier-30 .evc__title { font-size: 0; line-height: var(--evc-lh); }
+html[data-shell] .timeline-task.evc--tier-15 .evc__title::after, html[data-shell] .timeline-task.evc--tier-30 .evc__title::after { content: "..."; font: 500 calc(12 * var(--cu))/var(--evc-lh) var(--ch-font-sans); }
+html[data-shell] .timeline-task.evc--tier-15 .evc__time, html[data-shell] .timeline-task.evc--tier-15 .evc__dur, html[data-shell] .timeline-task.evc--tier-15 .evc__notes,
+html[data-shell] .timeline-task.evc--tier-30 .evc__time, html[data-shell] .timeline-task.evc--tier-30 .evc__dur, html[data-shell] .timeline-task.evc--tier-30 .evc__notes,
+html[data-shell] .timeline-task.evc--tier-60 .evc__time, html[data-shell] .timeline-task.evc--tier-60 .evc__dur, html[data-shell] .timeline-task.evc--tier-60 .evc__notes { display: none; }
+html[data-shell] .timeline-task.evc--tier-90 .evc__dur, html[data-shell] .timeline-task.evc--tier-90 .evc__notes,
+html[data-shell] .timeline-task.evc--tier-120 .evc__notes { display: none; }
+
+/* Handles: the whole edge strip is the grab area; the diamond only shows on hover and while dragging. */
+html[data-shell] .timeline-task.evc .evc__handle, .evc-draft .evc__handle { position: absolute; left: 0; right: 0; z-index: 2; height: min(calc(8 * var(--u)), 25%); padding: 0; background: none; cursor: ns-resize; }
+html[data-shell] .timeline-task.evc .evc__handle::after, .evc-draft .evc__handle::after { display: none; }
+.evc__handle--top { top: 0; }
+.evc__handle--bottom { bottom: 0; }
+.evc__handle svg { position: absolute; left: 50%; display: none; pointer-events: none; width: calc(9 * var(--u)); height: calc(9 * var(--u)); margin-left: calc(-4.5 * var(--u)); color: var(--evc-color); }
+.evc__handle--top svg { top: calc(-5 * var(--u)); }
+.evc__handle--bottom svg { bottom: calc(-5 * var(--u)); }
+html[data-shell] .timeline-task.evc:hover .evc__handle svg, html[data-shell] .timeline-task.evc.is-selected .evc__handle svg, html[data-shell] .timeline-task.evc[data-drag] .evc__handle svg,
+.evc-draft:hover .evc__handle svg, .evc-draft[data-drag] .evc__handle svg { display: block; }
+
+/* Hover: plain white 60%, deeper shadow, and the reminder chip above the corner. */
+html[data-shell] .timeline-task.evc:hover:not([data-drag]) {
+  background: rgba(255, 255, 255, .6) !important;
+  box-shadow: inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05), 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, .1);
+  transform: none;
+}
+html[data-shell] .timeline-task.evc:hover, html[data-shell] .timeline-task.evc[data-drag], .evc-draft:hover { z-index: 5; }
+/* Selected: lifted, with a very light tint of its own colour (6% of it on white); no dark frame. */
+html[data-shell] .timeline-task.evc.is-selected, html[data-shell] .timeline-task.evc.is-selected:hover { background: color-mix(in srgb, var(--evc-color) 6%, #fff) border-box !important; border-color: transparent; box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(60, 51, 89, .18), inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .05); }
+/* Done is a ✓ after the name, never a faded card: what was done stays as readable as what is to come. */
+html[data-shell] .timeline-task.evc[data-state="completed"] .evc__main::after { content: "✓"; flex: none; align-self: flex-start; color: var(--ink-3); font: 500 calc(11 * var(--cu))/var(--evc-lh, calc(16 * var(--cu))) var(--ch-font-sans); }
+html[data-shell] .timeline-task.evc:focus-visible { outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u)); }
+/* A moving glass block would re-blur every frame, so it lifts onto a near-solid fill until it lands. */
+html[data-shell] .timeline-task.evc.is-dragging, html[data-shell] .timeline-task.evc.is-settling { opacity: 1; outline: 0; background: rgba(255, 255, 255, .86) !important; box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, .14); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+
+/* Dragging an edge: the bubble shows the time it will land on. */
+.evc__tip { position: absolute; left: calc(50% + calc(7 * var(--u))); z-index: 6; display: none; box-sizing: border-box; padding: 0 calc(8 * var(--u)) calc(2 * var(--u)); border-radius: calc(8 * var(--u)); background: #26282c; color: #fff; font: italic 600 calc(10 * var(--cu))/calc(12 * var(--cu)) var(--ch-font-serif-latin); white-space: nowrap; pointer-events: none; }
+html[data-shell] .timeline-task.evc[data-drag="top"] .evc__tip, .evc-draft[data-drag="top"] .evc__tip { display: block; top: calc(-8.5 * var(--u)); }
+html[data-shell] .timeline-task.evc[data-drag="bottom"] .evc__tip, .evc-draft[data-drag="bottom"] .evc__tip { display: block; bottom: calc(-6.5 * var(--u)); }
+html[data-shell] .timeline-task.evc--tier-15[data-drag="top"] .evc__tip, html[data-shell] .timeline-task.evc--tier-30[data-drag="top"] .evc__tip { top: auto; bottom: calc(100% + calc(3.5 * var(--u))); }
+html[data-shell] .timeline-task.evc--tier-15[data-drag="bottom"] .evc__tip, html[data-shell] .timeline-task.evc--tier-30[data-drag="bottom"] .evc__tip { bottom: auto; top: calc(100% + calc(3.5 * var(--u))); }
+
+/* Reminder chip: only while hovering, never inside the card. */
+html[data-shell] .timeline-task.evc > .evc-remind { position: absolute; right: calc(-39.5 * var(--u)); top: calc(-24.5 * var(--u)); z-index: 6; display: none; pointer-events: none; }
+html[data-shell] .timeline-task.evc.has-remind:hover:not([data-drag]) > .evc-remind { display: inline-flex; }
+.evc-remind { display: inline-flex; align-items: center; gap: calc(5 * var(--u)); box-sizing: border-box; padding: calc(3 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)) calc(7 * var(--u)); border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .06); border-radius: calc(10 * var(--u)); background: linear-gradient(var(--evc-color-12), var(--evc-color-12)), #fff; box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .12); color: var(--ink-1); font: 500 calc(10 * var(--cu))/calc(14 * var(--cu)) var(--ch-font-sans); white-space: nowrap; }
+.evc-remind--soon, .evc-remind--ending { background: linear-gradient(var(--evc-color-32), var(--evc-color-32)), #fff; }
+.evc-remind__dot { flex: none; box-sizing: border-box; width: calc(6 * var(--u)); height: calc(6 * var(--u)); border: calc(1 * var(--u)) solid var(--evc-color); border-radius: 50%; background: transparent; }
+.evc-remind--soon .evc-remind__dot, .evc-remind--ending .evc-remind__dot { background: var(--evc-color); }
+
+/* Draft card: the proposed slot of a pending chat/capture card, never a task. */
+.evc-draft { flex-direction: row; gap: calc(6 * var(--u)); border: calc(1 * var(--u)) dashed #6B9027; background: rgba(255, 255, 255, .9) !important; box-shadow: inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05); touch-action: none; cursor: grab; }
+.evc-draft__bar { flex: none; align-self: stretch; width: calc(3 * var(--u)); border-radius: calc(1.5 * var(--u)); background: #B0EC41; }
+.evc-draft__body { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.evc-draft__row { display: flex; align-items: center; gap: calc(4 * var(--u)); }
+.evc-draft__title { flex: 1 1 0; min-width: 0; margin: 0; font: 500 calc(11 * var(--cu))/calc(14 * var(--cu)) var(--ch-font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evc-draft__badge { flex: none; padding: 0 calc(4 * var(--u)); border-radius: calc(3 * var(--u)); background: rgba(176, 236, 65, .49); font: 500 calc(8 * var(--cu))/calc(11 * var(--cu)) var(--ch-font-sans); white-space: nowrap; }
+.evc-draft__caption { position: absolute; left: 0; top: calc(100% + calc(3 * var(--u))); font: 500 calc(9 * var(--cu))/calc(12 * var(--cu)) var(--ch-font-serif-latin); color: var(--ink-4); white-space: nowrap; pointer-events: none; }
+
+/* ============================ wide workspace shell ============================ */
+html[data-shell].workspace-wide {
+  --tl-right: calc(170 * var(--u));
+  /* Figma's window fill: two translucent gradients with no base colour of their own, so the window is only ~82-86% opaque. */
+  --shell-fill:
+    linear-gradient(0deg, rgba(243, 243, 243, .552) 0%, rgba(241, 241, 241, .65) 100%),
+    linear-gradient(132deg, rgba(173, 196, 255, .6) 21.2%, rgba(212, 179, 226, .6) 51.6%, rgba(209, 113, 61, .6) 93.5%);
+  /* A browser can't see through its page, so there the fill sits on #f5f5f5. */
+  background: var(--shell-fill), #f5f5f5;
+}
+/* Mac app: the window is transparent and blurs the desktop behind it (Main.swift), so the fill goes on alone, as a layer of its own.
+   Figma's numbers (window ~83% opaque) were drawn over a black canvas; over a light desktop they read far more solid, so the layer is thinned:
+   --shell-fill-opacity is the knob for the fill (1 = Figma's literal fill). The sidebar gets a light backing under the fill and the main panel a
+   wash over it, both --shell-tint thick, so the two sides end up equally solid (~91%) while the sidebar keeps the gradient's colour. */
+html[data-shell].workspace-wide.is-desktop { --shell-fill-opacity: .85; --shell-tint: .7; background: none; }
+html[data-shell].workspace-wide.is-desktop::before { content: ""; position: fixed; z-index: -1; inset: 0; background: var(--shell-fill); opacity: var(--shell-fill-opacity); pointer-events: none; }
+html[data-shell].workspace-wide.is-desktop::after { content: ""; position: fixed; z-index: -2; left: 0; top: 0; bottom: 0; width: calc(216 * var(--u)); background: rgba(249, 249, 249, var(--shell-tint)); pointer-events: none; }
+html[data-shell].workspace-wide.chat-open { --tl-right: calc(393 * var(--u)); }
+html[data-shell].workspace-wide body { background: transparent; color: var(--ink-1); font-family: var(--ch-font-sans); }
+html[data-shell].workspace-wide .app-shell::before { content: ""; position: fixed; z-index: 0; left: calc(216 * var(--u)); top: 0; right: 0; bottom: 0; background: rgba(249, 249, 249, .4); box-shadow: calc(-.5 * var(--u)) 0 0 rgba(0, 0, 0, .1); pointer-events: none; }
+/* Mac app: the main panel is where the work happens, so its tint is thicker than Figma's 40% to keep it solid over the see-through window. */
+html[data-shell].workspace-wide.is-desktop .app-shell::before { background: rgba(249, 249, 249, var(--shell-tint)); }
+html[data-shell].workspace-wide .app-shell::after { content: ""; position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: calc(73 * var(--u)); background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .01)); -webkit-backdrop-filter: blur(calc(8 * var(--u))); backdrop-filter: blur(calc(8 * var(--u))); pointer-events: none; }
+html[data-shell].workspace-wide[data-view="pack"] .app-shell::after { display: none; }
+/* No sidebar in the library: the window is one surface and the panel is its own frosted card (Figma 1072:590). */
+html[data-shell].workspace-wide[data-view="pack"] .app-shell::before, html[data-shell].workspace-wide.is-desktop[data-view="pack"]::after { display: none; }
+
+/* Traffic lights are only drawn in the browser; the Mac app has the system ones. */
+.shell-lights { display: none; }
+html[data-shell].workspace-wide:not(.is-desktop) .shell-lights { position: fixed; z-index: 13; left: calc(16 * var(--u)); top: calc(18 * var(--u)); display: flex; gap: calc(8 * var(--u)); pointer-events: none; }
+.shell-lights i { width: calc(12 * var(--u)); height: calc(12 * var(--u)); border-radius: 50%; box-shadow: inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .12); }
+.shell-lights i:nth-child(1) { background: #ff5f57; }
+.shell-lights i:nth-child(2) { background: #febc2e; }
+.shell-lights i:nth-child(3) { background: #28c840; }
+
+/* ---- title bar: range switch, date, tools ---- */
+html[data-shell].workspace-wide .topbar { position: static; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow: visible; }
+html[data-shell].workspace-wide .topbar-actions { position: fixed; z-index: 12; top: calc(11 * var(--u)); right: calc(43.27 * var(--u)); height: calc(25.95 * var(--u)); flex-wrap: nowrap; align-items: center; gap: calc(7.208 * var(--u)); }
+html[data-shell].workspace-wide .desktop-window-tools { display: flex; align-items: center; gap: calc(7.208 * var(--u)); }
+html[data-shell].workspace-wide .desktop-window-tools[hidden] { display: none; }
+html[data-shell].workspace-wide .desktop-window-tools .outline-button,
+html[data-shell].workspace-wide .bottom-nav .nav-item {
+  box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: calc(4 * var(--u)); min-width: 0; width: auto; height: calc(22.533 * var(--u)); min-height: 0; padding: 0 calc(10.092 * var(--u));
+  border: 0; border-radius: calc(7.208 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  color: var(--ink-3); font: 500 calc(9.371 * var(--ut))/calc(11 * var(--ut)) var(--ch-font-sans); white-space: nowrap; letter-spacing: 0;
+}
+html[data-shell].workspace-wide #openSettings { position: relative; width: calc(25.95 * var(--u)); min-width: calc(25.95 * var(--u)); height: calc(25.95 * var(--u)); padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: var(--ink-1); font: 700 calc(10.09 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide #openSettings:hover { background: rgba(255, 255, 255, .5); }
+
+/* 事件库 / 日程 switch: the bottom navigation becomes one pill beside the tools. */
+html[data-shell].workspace-wide .bottom-nav { position: fixed; z-index: 12; top: calc(12.71 * var(--u)); right: calc(76.42 * var(--u)); bottom: auto; left: auto; display: flex; width: auto; height: auto; min-height: 0; padding: 0; gap: 0; border: 0; background: none; box-shadow: none; transform: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-shell].workspace-wide:has(#desktopWindowTools:not([hidden])) .bottom-nav { right: calc(var(--u) * (103.8 + 46.9 * var(--ws-font, 1))); }
+html[data-shell].workspace-wide .bottom-nav::before { display: none; }
+html[data-shell].workspace-wide .bottom-nav .nav-icon { display: none; }
+html[data-shell].workspace-wide[data-view="home"] .bottom-nav [data-nav="home"], html[data-shell].workspace-wide[data-view="pack"] .bottom-nav [data-nav="pack"] { display: none; }
+html[data-shell].workspace-wide .bottom-nav .nav-item.is-active { color: var(--ink-3); background: var(--fog-fill); }
+.nav-label-wide { display: none; }
+html[data-shell].workspace-wide .bottom-nav .nav-label-narrow { display: none; }
+html[data-shell].workspace-wide .bottom-nav .nav-label-wide { display: inline; }
+html[data-shell].workspace-wide .bottom-nav .nav-badge { position: static; min-width: 0; height: auto; margin: 0; padding: 0 calc(4 * var(--u)); border-radius: calc(6 * var(--u)); font-size: calc(8 * var(--ut)); line-height: calc(11 * var(--ut)); }
+
+html[data-shell].workspace-wide main { max-width: none; margin: 0; padding: 0; }
+html[data-shell].workspace-wide main > .schedule-toolbar { position: static; display: block; height: 0; margin: 0; padding: 0; }
+html[data-shell].workspace-wide .schedule-toolbar .schedule-modes { position: fixed; z-index: 12; left: calc(246 * var(--u)); top: calc(11 * var(--u)); display: flex; align-items: center; gap: calc(8 * var(--u)); transform: none; }
+html[data-shell].workspace-wide .schedule-toolbar .range-switch { display: flex; gap: calc(1.442 * var(--u)); padding: calc(2 * var(--u)); border: 0; border-radius: calc(8.65 * var(--u)); background: linear-gradient(90deg, rgba(236, 219, 226, .6), rgba(209, 225, 223, .36)); box-shadow: inset 0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, .05); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-shell].workspace-wide .schedule-toolbar .range-switch[hidden] { display: none; }
+html[data-shell].workspace-wide .schedule-toolbar .range-switch button { min-width: calc(32 * var(--u)); height: calc(22.09 * var(--u)); min-height: 0; padding: 0 calc(6 * var(--u)); border: 0; border-radius: calc(6.487 * var(--u)); background: transparent; box-shadow: none; color: rgba(68, 68, 68, .8); font: 400 calc(10 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .schedule-toolbar .range-switch button[aria-pressed="true"] { background: #fff; color: var(--ink-3); font-weight: 400; }
+html[data-shell].workspace-wide .schedule-toolbar #locateTime, html[data-shell].workspace-wide .schedule-toolbar .undo-adjustment {
+  box-sizing: border-box; height: calc(22.533 * var(--u)); min-height: 0; padding: 0 calc(10.092 * var(--u)); border: 0; border-radius: calc(7.208 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  color: var(--ink-3); font: 500 calc(9.371 * var(--ut))/calc(11 * var(--ut)) var(--ch-font-sans);
+}
+html[data-shell].workspace-wide .schedule-toolbar .undo-adjustment { width: calc(22.533 * var(--u)); min-width: calc(22.533 * var(--u)); padding: 0; font-size: calc(11 * var(--ut)); }
+html[data-shell].workspace-wide .schedule-toolbar .undo-adjustment:disabled { display: none; }
+html[data-shell].workspace-wide[data-view="pack"] .schedule-toolbar #locateTime { display: none; }
+/* 事件库 (Figma 1072:590): 日 / 周 / 月 / 全部 and 选择 sit where the window's traffic lights end, the date is centred in the window. */
+html[data-shell].workspace-wide[data-view="pack"] .schedule-toolbar .schedule-modes { left: calc(102 * var(--u)); }
+html[data-shell].workspace-wide[data-view="pack"] .schedule-toolbar .date-browse { left: 50%; }
+html[data-shell].workspace-wide .schedule-toolbar .pack-select-toggle { box-sizing: border-box; height: calc(22.533 * var(--u)); min-height: 0; margin-left: calc(10 * var(--u)); padding: 0 calc(10.092 * var(--u)); border: 0; border-radius: calc(7.208 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); color: var(--ink-3); font: 500 calc(9.371 * var(--ut))/calc(11 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .schedule-toolbar .pack-select-toggle[aria-pressed="true"] { background: var(--fog-dark, #26282c); color: #fff; }
+html[data-shell].workspace-wide .schedule-toolbar .pack-select-toggle[hidden], html[data-shell].workspace-wide .schedule-toolbar .pack-scope[hidden] { display: none; }
+html[data-shell].workspace-wide .schedule-toolbar .date-browse { position: fixed; z-index: 12; top: calc(10 * var(--u)); left: calc(calc(216 * var(--u)) + (100vw - calc(216 * var(--u))) * .412); height: calc(28.83 * var(--u)); gap: calc(7.208 * var(--u)); transform: translateX(-50%); white-space: pre; }
+html[data-shell].workspace-wide .schedule-toolbar .date-pill { gap: calc(7.208 * var(--u)); }
+html[data-shell].workspace-wide .schedule-toolbar .date-browse .icon-button { width: calc(13 * var(--u)); min-width: calc(13 * var(--u)); height: calc(28.83 * var(--u)); background-size: calc(13 * var(--u)) calc(13 * var(--u)); }
+html[data-shell].workspace-wide .schedule-toolbar .date-control { color: var(--ink-1); font: 600 calc(13.5 * var(--ut))/calc(19 * var(--ut)) var(--ch-font-serif-cjk); white-space: pre; }
+html[data-shell].workspace-wide .schedule-toolbar .save-status { position: fixed; z-index: 7; top: auto; right: auto; left: calc(26 * var(--u)); bottom: calc(44 * var(--u)); max-width: calc(180 * var(--u)); flex-wrap: wrap; gap: 0 calc(6 * var(--u)); }
+html[data-shell].workspace-wide .schedule-toolbar #retrySave { min-height: 0; height: auto; padding: 0 calc(4 * var(--u)); font: 500 calc(8.65 * var(--ut))/calc(10 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .schedule-toolbar .local-note { color: var(--ink-5); font: 400 calc(8.65 * var(--ut))/calc(10 * var(--ut)) var(--ch-font-sans); }
+
+/* ---- left column: Today list ---- */
+.shell-side-head { display: none; }
+html[data-shell].workspace-wide .shell-side-head { position: fixed; z-index: 3; left: calc(15 * var(--u)); top: calc(60 * var(--u)); width: calc(191 * var(--u)); height: calc(17 * var(--u)); display: flex; align-items: flex-start; justify-content: space-between; }
+html[data-shell].workspace-wide .shell-side-title { margin: 0; font: 600 calc(13 * var(--ut))/calc(17 * var(--ut)) var(--ch-font-serif-latin); color: var(--ink-1); }
+html[data-shell].workspace-wide .shell-side-filter { display: inline-flex; align-items: center; gap: calc(2 * var(--u)); margin-top: calc(1 * var(--u)); font: 400 calc(11 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); letter-spacing: calc(.11 * var(--u)); color: var(--ink-2); }
+html[data-shell].workspace-wide .shell-side-filter img { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+html[data-shell].workspace-wide #homeView.is-active { display: block; height: 100dvh; }
+html[data-shell].workspace-wide .home-layout { display: block; height: 100%; padding: 0; gap: 0; overflow: visible; }
+html[data-shell].workspace-wide .home-layout > .home-global {
+  position: fixed; z-index: 6; left: calc(15 * var(--u)); top: calc(83 * var(--u)); bottom: calc(96 * var(--u)); width: calc(191 * var(--u)); display: flex; flex-direction: column; box-sizing: border-box; padding: 0 calc(5 * var(--u)) calc(12 * var(--u)) 0; border: 0; background: none; box-shadow: none;
+  overflow-x: hidden; overflow-y: auto; scrollbar-color: rgba(30, 30, 30, .18) transparent;
+}
+
+html[data-shell].workspace-wide .home-global .task-add-row { display: none; }
+html[data-shell].workspace-wide .home-global[data-active-tab="tasks"] .overdue-section, html[data-shell].workspace-wide .home-global[data-active-tab="overdue"] .today-section,
+html[data-shell].workspace-wide .home-global[data-active-tab="overdue"] .unscheduled-box, html[data-shell].workspace-wide .home-global[data-active-tab="overdue"] .completed-section { display: flex; }
+html[data-shell].workspace-wide .home-global .global-section, html[data-shell].workspace-wide .home-global .unscheduled-box {
+  display: flex; flex-direction: column; gap: calc(10 * var(--u)); box-sizing: border-box; margin: 0 0 calc(7 * var(--u)); padding: 0 0 calc(8 * var(--u)); border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; min-height: 0;
+}
+/* The reference frame gives the three upper groups 125, 129 and 128 of height. */
+html[data-shell].workspace-wide .home-global .today-section { order: 1; min-height: calc(125 * var(--u)); }
+html[data-shell].workspace-wide .home-global .unscheduled-box { order: 2; min-height: calc(129 * var(--u)); }
+html[data-shell].workspace-wide .home-global .overdue-section { order: 3; min-height: calc(128 * var(--u)); }
+html[data-shell].workspace-wide .home-global .completed-section { order: 4; }
+html[data-shell].workspace-wide .home-global .global-section::before, html[data-shell].workspace-wide .home-global .unscheduled-box::before { content: ""; display: block; flex: none; width: calc(186.29 * var(--u)); height: calc(1 * var(--u)); background: rgba(30, 30, 30, .05); }
+html[data-shell].workspace-wide .home-global .unscheduled-box, html[data-shell].workspace-wide .home-global .completed-section { border-top: 0; padding-top: 0; margin-top: 0; }
+html[data-shell].workspace-wide .home-global .section-heading { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0 0 0 0); }
+html[data-shell].workspace-wide .home-global .task-group-heading {
+  display: flex; align-items: center; justify-content: flex-start; gap: calc(10 * var(--u)); width: 100%; height: calc(13 * var(--u)); min-height: 0; margin: 0; padding: 0; border: 0; background: none;
+  font: 500 calc(11 * var(--ut))/calc(13 * var(--ut)) var(--ch-font-sans); color: var(--ink-4); text-align: left;
+}
+html[data-shell].workspace-wide .home-global .task-group-heading::after { margin-left: auto; width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+html[data-shell].workspace-wide .home-global .task-group-count { color: var(--ink-3); font: 400 calc(9 * var(--ut))/calc(11 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .home-global .today-task-list, html[data-shell].workspace-wide .home-global #unscheduledList { display: flex; flex-direction: column; gap: 0; max-height: none; margin: 0; padding: calc(1 * var(--u)) 0; border: 0; overflow: visible; }
+html[data-shell].workspace-wide .home-global .is-collapsed .today-task-list, html[data-shell].workspace-wide .home-global .is-collapsed #unscheduledList { display: none; }
+html[data-shell].workspace-wide .home-global .today-task-item, html[data-shell].workspace-wide .home-global .unscheduled-chip {
+  position: relative; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: flex-start; gap: calc(6 * var(--u)); width: 100%; min-width: 0; height: auto; min-height: calc(27 * var(--u)); padding: calc(6.5 * var(--u)) calc(10 * var(--u));
+  border: 0; border-radius: calc(4 * var(--u)); background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink-2); text-align: left;
+}
+html[data-shell].workspace-wide .home-global .today-task-item::before, html[data-shell].workspace-wide .home-global .unscheduled-chip::before {
+  content: ""; flex: none; width: calc(3 * var(--u)); height: calc(14 * var(--u)); border-radius: calc(1.5 * var(--u)); background: var(--evc-color); box-shadow: inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2);
+}
+html[data-shell].workspace-wide .home-global .unscheduled-chip::after { display: none; }
+html[data-shell].workspace-wide .home-global .today-task-item strong, html[data-shell].workspace-wide .home-global .unscheduled-chip > span {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 calc(12 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); letter-spacing: calc(.12 * var(--u)); color: var(--ink-2);
+}
+html[data-shell].workspace-wide .home-global .today-task-item small { flex: none; max-width: 48%; overflow: hidden; text-overflow: ellipsis; margin-left: auto; font: 400 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); letter-spacing: calc(.1 * var(--u)); color: var(--ink-4); white-space: nowrap; }
+html[data-shell].workspace-wide .home-global .unscheduled-chip .animal { display: none; }
+html[data-shell].workspace-wide .home-global .unscheduled-chip > span { padding-right: calc(60 * var(--u)); }
+html[data-shell].workspace-wide .home-global .unscheduled-chip small { position: absolute; right: calc(10 * var(--u)); top: calc(6 * var(--u)); font: 400 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); letter-spacing: calc(.1 * var(--u)); color: var(--ink-4); }
+html[data-shell].workspace-wide .home-global .today-task-item:hover, html[data-shell].workspace-wide .home-global .unscheduled-chip:hover { background: rgba(255, 255, 255, .4); }
+html[data-shell].workspace-wide .home-global .today-task-item.is-active {
+  background: linear-gradient(90deg, rgba(255, 255, 255, .6), rgba(244, 244, 255, .6)); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .02), inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .1), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2);
+}
+html[data-shell].workspace-wide .home-global .today-task-item.is-active::before { box-shadow: none; }
+html[data-shell].workspace-wide .home-global .overdue-row { position: relative; }
+html[data-shell].workspace-wide .home-global .empty-copy, html[data-shell].workspace-wide .home-global #unscheduledList > .muted { margin: calc(4 * var(--u)) calc(10 * var(--u)); font: 400 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); color: var(--ink-4); }
+html[data-shell].workspace-wide .home-global #unscheduledDrop.is-drop-target { background: rgba(255, 255, 255, .35); border-radius: calc(6 * var(--u)); }
+/* Completed rows come with a lighter, white-80% card. */
+html[data-shell].workspace-wide .home-global #completedTaskList .today-task-item { align-items: center; min-height: calc(36 * var(--u)); margin-top: calc(4 * var(--u)); padding: calc(10 * var(--u)); gap: calc(8 * var(--u)); background: rgba(255, 255, 255, .8); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); }
+html[data-shell].workspace-wide .home-global #completedTaskList .today-task-item::before { display: none; }
+html[data-shell].workspace-wide .home-global #completedTaskList .today-task-item small { font-weight: 500; color: var(--ink-3); }
+
+/* Account, sync and save state sit at the foot of the column. */
+html[data-shell].workspace-wide :is(.home-global, .home-layout) > .global-account-mount, html[data-shell].workspace-wide #packView .pack-account-mount { position: fixed; z-index: 12; top: auto; bottom: calc(64 * var(--u)); left: calc(15 * var(--u)); width: calc(191 * var(--u)); margin: 0; padding: 0; }
+html[data-shell].workspace-wide :is(.home-global, .home-layout) > .global-sync-mount, html[data-shell].workspace-wide #packView .pack-account-mount .global-sync-mount { position: fixed; z-index: 7; top: auto; bottom: calc(25 * var(--u)); left: calc(26 * var(--u)); width: calc(180 * var(--u)); margin: 0; padding: 0; }
+html[data-shell].workspace-wide .global-account-mount .ata-account-avatar, html[data-shell].workspace-wide .global-account-mount:empty::before { background: #26282c; }
+html[data-shell].workspace-wide .global-account-mount .ata-account-trigger-copy strong { color: var(--ink-1); font-weight: 500; }
+html[data-shell].workspace-wide .global-sync-mount .ata-sync-status { color: var(--ink-5); font: 400 calc(8.65 * var(--ut))/calc(10 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .global-sync-mount .ata-cloud-strip { flex-wrap: nowrap; align-items: center; gap: calc(6 * var(--u)); }
+html[data-shell].workspace-wide .global-sync-mount .ata-sync-status { min-width: 0; min-height: 0; padding: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-shell].workspace-wide .global-sync-mount .ata-env-badge { flex: none; padding: calc(1 * var(--u)) calc(5 * var(--u)); border-radius: calc(5 * var(--u)); font: 500 calc(8 * var(--ut))/calc(10 * var(--ut)) var(--ch-font-sans); white-space: nowrap; }
+html[data-shell].workspace-wide #packView .pack-account-mount .global-sync-mount { position: fixed; }
+/* ---- A passing message (toast): a small frosted pill centred over the chat bar, 10 above it (toast() puts it over the bar as it is;
+   84 from the foot is the bar at rest), there for 3.5 s and nothing to press. ---- */
+html[data-shell] .toast {
+  position: fixed; z-index: 50; left: calc(50% + calc(50 * var(--u))); bottom: calc(84 * var(--u)); box-sizing: border-box; max-width: min(calc(420 * var(--u)), calc(100vw - 32px));
+  padding: calc(7 * var(--u)) calc(14 * var(--u)); border: 0; border-radius: calc(16 * var(--u)); background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  box-shadow: 0 0 0 calc(0.5 * var(--u)) rgba(0, 0, 0, .08), 0 calc(6 * var(--u)) calc(22 * var(--u)) rgba(60, 51, 89, .14); color: var(--ink-1); font: 500 calc(12 * var(--ut))/calc(17 * var(--ut)) var(--ch-font-sans);
+  text-align: center; overflow-wrap: anywhere; pointer-events: none; opacity: 0; transform: translate(-50%, calc(6 * var(--u))); transition: opacity .2s, transform .2s;
+}
+html[data-shell] .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+/* ---- Message cards (消息提示): reminders and the last deletion share one stack in the top-right corner, one look and a × on
+   each; the deletion card carries 撤销删除. In the month they take the panel's column. The stack stays on the window: when many cards
+   come together it scrolls (cards keep their size) instead of running off the bottom. It sits above the page (layers up to 13) but
+   under the modals (20), and showModal() makes it inert, so a modal's form is never covered or clicked through. ---- */
+html[data-shell] .notice-stack { position: fixed; z-index: 19; top: calc(50 * var(--u)); right: calc(23 * var(--u)); display: flex; flex-direction: column; gap: calc(8 * var(--u)); width: calc(202 * var(--u)); max-height: calc(100dvh - calc(50 * var(--u)) - calc(23 * var(--u))); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: none; }
+html[data-shell] :is(.notice-stack, .notice-group) > * { flex: none; }
+html[data-shell][data-view="home"][data-range="month"].workspace-wide .notice-stack { right: auto; left: calc(833 * var(--u)); }
+html[data-shell] .notice-group { display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
+html[data-shell] :is(.notice, .notice-group)[hidden] { display: none; }
+html[data-shell] .notice {
+  position: relative; box-sizing: border-box; display: grid; gap: calc(6 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)); pointer-events: auto;
+  border-radius: calc(12 * var(--u)); background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  box-shadow: 0 0 0 calc(0.5 * var(--u)) rgba(0, 0, 0, .08), 0 calc(6 * var(--u)) calc(26 * var(--u)) rgba(60, 51, 89, .13); color: var(--ink-1); font-family: var(--ch-font-sans);
+}
+html[data-shell] .notice-copy { min-width: 0; padding-right: calc(16 * var(--u)); }
+html[data-shell] .notice-label { display: block; margin: 0 0 calc(1 * var(--u)); color: var(--ink-4); font: 400 calc(9.5 * var(--ut))/calc(13 * var(--ut)) var(--ch-font-sans); }
+html[data-shell] .notice-title { display: -webkit-box; margin: 0; overflow: hidden; color: var(--ink-1); font: 500 calc(13 * var(--ut))/calc(18 * var(--ut)) var(--ch-font-sans); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+html[data-shell] .notice-detail { display: block; margin-top: calc(2 * var(--u)); color: var(--ink-3); font: 400 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); font-variant-numeric: tabular-nums; }
+html[data-shell] :is(.notice-detail, .notice-actions):empty { display: none; }
+html[data-shell] .notice-actions { justify-self: end; display: flex; gap: calc(4 * var(--u)); }
+html[data-shell] .notice-action { box-sizing: border-box; height: calc(22.533 * var(--u)); min-height: 0; padding: 0 calc(9 * var(--u)); border: 0; border-radius: calc(7.208 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); color: var(--ink-3); font: 500 calc(9.371 * var(--ut))/calc(11 * var(--ut)) var(--ch-font-sans); cursor: pointer; }
+html[data-shell] .notice-close { position: absolute; top: calc(6 * var(--u)); right: calc(6 * var(--u)); width: calc(18 * var(--u)); height: calc(18 * var(--u)); min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-4); font: 400 calc(13 * var(--ut))/1 var(--ch-font-sans); cursor: pointer; }
+html[data-shell] .notice-close:hover { background: rgba(30, 30, 30, .06); color: var(--ink-1); }
+/* While something is dragged the cards fade and let the pointer through, so a drop under them still lands. */
+html[data-shell]:is([data-pack-drag], [data-timeline-drag]) .notice-stack .notice { opacity: .3; pointer-events: none; transition: opacity .15s; }
+html[data-shell] :is(.notice-action, .notice-close):focus-visible { outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u)); }
+
+/* ---- centre: hour lines, labels and the now bar ---- */
+html[data-shell].workspace-wide .home-layout > .home-timeline {
+  position: fixed; z-index: 1; left: calc(216 * var(--u)); top: calc(43 * var(--u)); right: 0; bottom: 0; display: block; margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden;
+}
+html[data-shell].workspace-wide .home-timeline::after { display: none; }
+html[data-shell].workspace-wide #dayTimelineView { height: 100%; }
+html[data-shell].workspace-wide .timeline-card { height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
+html[data-shell].workspace-wide .home-timeline .timeline-scroll { height: calc(100dvh - calc(43 * var(--u))); max-height: none; min-height: 0; scrollbar-color: rgba(30, 30, 30, .18) transparent; }
+html[data-shell].workspace-wide .home-timeline .timeline-content { width: 100%; min-width: calc(calc(89 * var(--u)) + calc(25 * var(--u)) + var(--extent, var(--column-count)) * calc(126 * var(--u)) + max(var(--tl-right), calc(291 * var(--u)))); padding: calc(14 * var(--u)) 0 calc(90 * var(--u)); }
+html[data-shell].workspace-wide .lane-labels { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); min-height: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; background: none; }
+html[data-shell].workspace-wide .timeline-canvas { grid-template-columns: calc(89 * var(--u)) minmax(0, 1fr); }
+html[data-shell].workspace-wide .timeline-canvas .timeline-ruler { width: calc(89 * var(--u)); border: 0; background: none; }
+html[data-shell].workspace-wide .ruler-label { left: calc(33 * var(--u)); right: auto; width: calc(47 * var(--u)); text-align: center; color: var(--ink-3); font: italic 400 calc(13 * var(--ut))/calc(21.484 * var(--ut)) var(--ch-font-serif-latin); transform: translateY(-50%); }
+html[data-shell].workspace-wide .ruler-label::after { display: none; }
+html[data-shell].workspace-wide .ruler-label:first-child { top: calc(10 * var(--u)) !important; }
+html[data-shell].workspace-wide .day-grid { margin-right: var(--tl-right); min-width: calc(calc(25 * var(--u)) + var(--extent, var(--column-count)) * calc(126 * var(--u))); background: none; }
+html[data-shell].workspace-wide .day-grid::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle calc(1.92 * var(--u)) at 0 calc(.5 * var(--u)), rgba(30, 30, 30, .06) 98%, transparent 100%) 0 calc(-.5 * var(--u)) / calc(4 * var(--u)) var(--hour-height) repeat-y,
+    linear-gradient(to bottom, rgba(30, 30, 30, .06) calc(1 * var(--u)), transparent calc(1 * var(--u))) 0 calc(-.5 * var(--u)) / 100% var(--hour-height) repeat-y;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 90.87%, transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 90.87%, transparent 100%);
+}
+html[data-shell].workspace-wide .timeline-periods > *, html[data-shell].workspace-wide .timeline-period { border-color: transparent; background: transparent; }
+html[data-shell].workspace-wide .timeline-period > * { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0 0 0 0); }
+html[data-shell].workspace-wide .timeline-tasks { left: 0; }
+html[data-shell].workspace-wide .timeline-task.evc, html[data-shell].workspace-wide .evc-draft { left: calc(calc(15 * var(--u)) + var(--col) * calc(126 * var(--u))); width: calc(var(--span, 1) * calc(116 * var(--u)) + (var(--span, 1) - 1) * calc(10 * var(--u))); }
+/* 单件事件占两列宽 (Figma 952:2): --span is 2 for an event nothing overlaps, so 116 + 10 + 116 = 242. Handles, the selection ring and the reminder tag hang off the card's own box. */
+html[data-shell].workspace-wide .timeline-toolbar { position: fixed; z-index: 6; top: calc(49 * var(--u)); right: calc(24 * var(--u)); min-height: 0; margin: 0; opacity: .55; }
+html[data-shell].workspace-wide.chat-open .timeline-toolbar { right: calc(405 * var(--u)); }
+html[data-shell].workspace-wide .timeline-toolbar:hover, html[data-shell].workspace-wide .timeline-toolbar:focus-within { opacity: 1; }
+html[data-shell].workspace-wide .timeline-toolbar > .muted, html[data-shell].workspace-wide #timelineFeedback { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0 0 0 0); }
+html[data-shell].workspace-wide .zoom-label { color: var(--ink-4); font: 400 calc(8.5 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .zoom-label select { min-height: 0; height: calc(18 * var(--u)); padding: 0 calc(4 * var(--u)); border: 0; border-radius: calc(5 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); font: 400 calc(8.5 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .home-timeline .timeline-empty { position: fixed; z-index: 6; top: calc(52 * var(--u)); left: calc(calc(216 * var(--u)) + calc(105 * var(--u))); margin: 0; padding: calc(6 * var(--u)) calc(12 * var(--u)); border: 0; border-radius: calc(8 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); }
+html[data-shell].workspace-wide .conflict-panel { position: fixed; z-index: 6; bottom: calc(90 * var(--u)); left: calc(calc(216 * var(--u)) + calc(105 * var(--u))); max-width: calc(360 * var(--u)); }
+
+/* Now bar: grey pill over the label column, an arrowed rule fading out to the right. */
+html[data-shell].workspace-wide .current-time-line { z-index: 4; left: calc(-10 * var(--u)); right: 0; height: calc(8.32 * var(--u)); margin-top: calc(-5.11 * var(--u)); background: none; }
+html[data-shell].workspace-wide .current-time-line span { display: none; }
+html[data-shell].workspace-wide .current-time-line::before { content: ""; position: absolute; left: 0; top: 0; width: calc(7.21 * var(--u)); height: calc(8.32 * var(--u)); background: #26282c; opacity: .57; clip-path: polygon(0 0, 0 100%, 100% 58.65%, 100% 41.35%); }
+html[data-shell].workspace-wide .current-time-line::after { content: ""; position: absolute; left: calc(7.21 * var(--u)); right: 0; top: calc(3.44 * var(--u)); height: calc(1.44 * var(--u)); opacity: .57; background: linear-gradient(270deg, rgba(126, 133, 146, 0) 0, #26282c 27.2%); }
+html[data-shell].workspace-wide .current-time-line #currentTimeLabel {
+  position: absolute; left: calc(-41 * var(--u)); right: auto; top: calc(-1.39 * var(--u)); width: calc(39 * var(--u)); height: calc(13 * var(--u)); min-width: 0; padding: 0; border-radius: calc(6.5 * var(--u)); background: rgba(38, 40, 44, .38); box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .2); font-size: 0; color: transparent;
+}
+
+/* ---- right: detail card ---- */
+html[data-shell].workspace-wide .home-layout > .home-sidebar { position: fixed; z-index: 4; top: calc(107 * var(--u)); right: calc(23 * var(--u)); bottom: auto; left: auto; width: calc(268 * var(--u)); max-height: calc(100dvh - calc(197 * var(--u))); margin: 0; padding: 0; display: block; overflow: auto; background: none; box-shadow: none; scrollbar-width: none; }
+/* One thin scrollbar everywhere: 6 wide, a 3-wide grey line, no track (the Mac's own, with scroll bars shown always, is a wide bar on a
+   track). In WebKit a `scrollbar-width` other than none wins over it, so lists set none or nothing. */
+html *::-webkit-scrollbar { width: 6px; height: 6px; }
+html *::-webkit-scrollbar-track, html *::-webkit-scrollbar-corner { background: transparent; }
+html *::-webkit-scrollbar-thumb { border: 1.5px solid transparent; border-radius: 3px; background: rgba(30, 30, 30, .18) padding-box; }
+html[data-shell].workspace-wide .home-sidebar::-webkit-scrollbar { display: none; }
+html[data-shell].workspace-wide.chat-open .home-layout > .home-sidebar { display: none; }
+html[data-shell].workspace-wide .home-layout.is-range-overview .home-sidebar { display: none; }
+/* Week / month (Figma 周月 chat 对话 UX, 行 1 / 5 / 6 / 10 / 14): the detail card floats beside its day; placeRangeCard() in
+   app.js says where. Floating cards rest on a neutral shadow; the event colour stays on the dot and the bar. */
+html[data-shell].workspace-wide:not(.chat-open) .home-layout.is-range-overview > .home-sidebar[data-range-card] { display: block; z-index: 12; top: var(--range-card-top, calc(107 * var(--u))); right: auto; left: var(--range-card-left, auto); max-height: var(--range-card-room, calc(100dvh - var(--range-card-top, 0px) - calc(90 * var(--u)))); overflow: visible; }
+/* The sidebar no longer clips, so the floating card's shadow shows; the card scrolls itself when it is taller than the room. */
+html[data-shell].workspace-wide .home-sidebar[data-range-card] :is(.next-card, .range-draft-card) { max-height: inherit; overflow: auto; scrollbar-width: none; }
+/* Week: the card fades out while its event is scrolled out of sight, and back in when the event returns. */
+html[data-shell].workspace-wide .home-layout.is-range-overview > .home-sidebar[data-range-card] { transition: opacity .18s ease, visibility 0s; }
+html[data-shell].workspace-wide .home-layout.is-range-overview > .home-sidebar[data-range-card][data-range-away] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .18s ease, visibility 0s .18s; }
+html[data-shell].workspace-wide .home-sidebar[data-range-card] .next-card { background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); box-shadow: 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .08), 0 calc(6 * var(--u)) calc(26 * var(--u)) rgba(60, 51, 89, .13); }
+.range-draft-card { display: none; }
+/* The draft card is the 组件库「草稿」 card at the width the stage gives it: 202 beside a week column, 234 beside the month panel. */
+html[data-shell].workspace-wide .home-sidebar[data-range-card="draft"] { width: calc(202 * var(--u)); }
+html[data-shell][data-range="month"].workspace-wide .home-sidebar[data-range-card="draft"] { width: calc(234 * var(--u)); }
+html[data-shell].workspace-wide .home-sidebar[data-range-card="draft"] .next-card { display: none; }
+html[data-shell].workspace-wide .home-sidebar[data-range-card="draft"] .range-draft-card {
+  display: flex; flex-direction: column; gap: calc(10 * var(--u)); padding: calc(12 * var(--u)); border-radius: calc(10 * var(--u));
+  background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  box-shadow: inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .1), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), 0 calc(6 * var(--u)) calc(26 * var(--u)) rgba(60, 51, 89, .13);
+  color: #1e1e1e; font-family: 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+}
+html[data-shell].workspace-wide .rdc-head { display: flex; align-items: center; gap: calc(6 * var(--u)); margin: 0; color: #444; font-size: calc(11 * var(--ut)); font-weight: 500; line-height: calc(14 * var(--ut)); }
+html[data-shell].workspace-wide .rdc-head img { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+html[data-shell].workspace-wide .rdc-title { display: flex; align-items: center; gap: calc(8 * var(--u)); margin: 0; font-size: calc(13 * var(--ut)); font-weight: 500; line-height: calc(18 * var(--ut)); overflow-wrap: anywhere; }
+html[data-shell].workspace-wide .rdc-title i { flex: none; width: calc(3 * var(--u)); height: calc(16 * var(--u)); border-radius: calc(1.5 * var(--u)); background: var(--event-soft); }
+html[data-shell].workspace-wide .rdc-fields { display: grid; gap: calc(4 * var(--u)); margin: 0; }
+html[data-shell].workspace-wide .rdc-fields div { display: flex; align-items: center; gap: calc(8 * var(--u)); min-height: calc(16 * var(--u)); }
+html[data-shell].workspace-wide .rdc-fields dt { flex: none; width: calc(28 * var(--u)); color: #575757; font-size: calc(10 * var(--ut)); line-height: calc(16 * var(--ut)); }
+html[data-shell].workspace-wide .rdc-fields dd { min-width: 0; margin: 0; font-size: calc(11 * var(--ut)); line-height: calc(16 * var(--ut)); overflow-wrap: anywhere; }
+html[data-shell].workspace-wide .rdc-fields .rdc-time { font: italic 600 calc(12 * var(--ut))/calc(16 * var(--ut)) 'Playfair Display', Didot, serif; font-variant-numeric: lining-nums; }
+html[data-shell].workspace-wide .rdc-fields .rdc-time.is-missing { padding: 0 calc(4 * var(--u)); border-radius: calc(3 * var(--u)); background: rgba(176, 236, 65, .49); font: 400 calc(11 * var(--ut))/calc(16 * var(--ut)) 'Noto Sans SC', 'PingFang SC', sans-serif; }
+/* The card previews what waits for the press: 取消 strikes the title through, 标为完成 adds a ✓; both blink until answered. */
+html[data-shell].workspace-wide .next-card[data-preview="cancel"] .next-task-title { color: #8a8a8a; text-decoration: line-through; animation: ata-blink 1s ease-in-out infinite alternate; }
+html[data-shell].workspace-wide .next-card[data-preview="complete"] .next-task::after { content: "✓"; flex: none; color: #6f9a25; font-size: calc(16 * var(--ut)); animation: ata-blink 1s ease-in-out infinite alternate; }
+/* A sub-item the chat has just added stands out with a 刚加 tag. */
+html[data-shell].workspace-wide .subtask-item.is-new { margin: 0 calc(-6 * var(--u)); padding: calc(2 * var(--u)) calc(6 * var(--u)); border-radius: calc(6 * var(--u)); background: #fff; background: color-mix(in srgb, var(--event-soft) 8%, #fff); }
+html[data-shell].workspace-wide .subtask-item.is-new .subtask-title::after { content: "刚加"; margin-left: calc(6 * var(--u)); padding: 0 calc(5 * var(--u)); border-radius: calc(7 * var(--u)); background: #fff; box-shadow: inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .1); color: #4a43b8; font-size: calc(11 * var(--ut)); }
+html[data-shell].workspace-wide .home-sidebar .schedule-summary { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0 0 0 0); }
+html[data-shell].workspace-wide .home-sidebar .next-card {
+  position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: calc(10 * var(--u)); padding: calc(17 * var(--u)) calc(13 * var(--u)) calc(23 * var(--u)); border: 0; border-radius: calc(12 * var(--u)); background: rgba(255, 255, 255, .4);
+  box-shadow: 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .1), 0 0 calc(20 * var(--u)) rgba(0, 0, 0, .05), inset 0 0 calc(5 * var(--u)) rgba(255, 255, 255, .28); -webkit-backdrop-filter: blur(calc(2 * var(--u))); backdrop-filter: blur(calc(2 * var(--u))); color: var(--ink-1);
+}
+html[data-shell].workspace-wide .next-card .card-kicker, html[data-shell].workspace-wide .next-card .event-progress, html[data-shell].workspace-wide #nextTaskContent .next-task-reason,
+html[data-shell].workspace-wide .event-subtasks .detail-heading, html[data-shell].workspace-wide .event-materials .detail-heading { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0 0 0 0); }
+html[data-shell].workspace-wide #nextTaskContent { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: calc(6 * var(--u)); margin: 0; }
+html[data-shell].workspace-wide #nextTaskContent .next-task-meta { grid-row: 1; grid-column: 1; margin: calc(3.32 * var(--u)) 0 0 calc(5.72 * var(--u)); color: var(--ink-1); font: italic 600 calc(15 * var(--ut))/calc(20 * var(--ut)) var(--ch-font-serif-latin); }
+html[data-shell].workspace-wide #nextTaskContent .next-task-date { grid-row: 1; grid-column: 2; margin: 0; padding: calc(4.325 * var(--u)) calc(8.65 * var(--u)); border-radius: calc(5.767 * var(--u)); color: var(--ink-3); font: 400 calc(12 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); white-space: nowrap; }
+html[data-shell].workspace-wide #nextTaskContent .next-task { grid-row: 2; grid-column: 1 / -1; display: flex; align-items: center; gap: calc(5.767 * var(--u)); margin: calc(34 * var(--u)) 0 0; padding: 0 0 calc(10 * var(--u)) 0; border: 0; border-bottom: calc(1 * var(--u)) solid rgba(30, 30, 30, .065); color: var(--ink-1); font: 700 calc(18 * var(--ut))/calc(26 * var(--ut)) var(--ch-font-serif-cjk); letter-spacing: .19em; }
+html[data-shell].workspace-wide #nextTaskContent .next-task::before { display: none; }
+html[data-shell].workspace-wide #nextTaskContent .next-task-title { flex: 1; min-width: 0; border-radius: calc(4 * var(--u)); outline: 0; cursor: text; caret-color: var(--evc-color); overflow-wrap: anywhere; }
+html[data-shell].workspace-wide :is(.next-time, .subtask-title) { border-radius: calc(3 * var(--u)); outline: 0; cursor: text; }
+html[data-shell].workspace-wide :is(.next-time, .subtask-title):focus { background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, .55); }
+html[data-shell].workspace-wide #nextTaskContent .next-task-title:focus { background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, .55); }
+html[data-shell].workspace-wide #nextTaskContent .next-dot { flex: none; width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: var(--evc-color); }
+html[data-shell].workspace-wide #nextTaskContent .next-task-category { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: calc(5.767 * var(--u)); padding: 0; background: none; }
+html[data-shell].workspace-wide #nextTaskContent .next-task-category::before { content: ""; flex: none; width: calc(6 * var(--u)); height: calc(6 * var(--u)); margin: 0 calc(2 * var(--u)); border-radius: 50%; background: var(--evc-color); }
+html[data-shell].workspace-wide .event-category-trigger { -webkit-appearance: none; appearance: none; width: auto; min-height: calc(24 * var(--u)); margin: 0 0 0 calc(-5 * var(--u)); padding: 0 calc(18 * var(--u)) 0 calc(5 * var(--u)); border: 0; border-radius: calc(6 * var(--u)); background: var(--fog-fill) url("assets/figma/arrow-down.svg") right calc(5 * var(--u)) center / calc(9 * var(--u)) calc(9 * var(--u)) no-repeat; color: var(--ink-3); font: 400 calc(12 * var(--ut))/calc(17 * var(--ut)) var(--ch-font-sans); cursor: pointer; }
+html[data-shell].workspace-wide .event-category-trigger:hover { background-color: rgba(255, 255, 255, .85); }
+/* No ring on the category button: app.js re-focuses it after each change. The lighter fill is the cue. */
+html[data-shell].workspace-wide .event-category-trigger:focus, html[data-shell].workspace-wide .event-category-trigger:focus-visible { outline: 0; }
+html[data-shell].workspace-wide .event-category-trigger:focus-visible { background-color: rgba(255, 255, 255, .85); }
+html[data-shell].workspace-wide .event-category-pick { display: inline-flex; }
+html[data-shell].workspace-wide .event-category-trigger[aria-expanded="true"] { background-color: rgba(255, 255, 255, .85); }
+/* Drops straight under the button (app.js sets left/top), like the 查看方式 menu; outside the side column so it is not clipped. */
+html[data-shell].workspace-wide .event-category-menu {
+  position: fixed; z-index: 60; top: 0; left: 0;
+  display: flex; flex-direction: column; gap: calc(1.5 * var(--u)); box-sizing: border-box; min-width: calc(68 * var(--u)); padding: calc(3 * var(--u));
+  border-radius: calc(8.5 * var(--u)); background: rgba(244, 244, 244, .88);
+  box-shadow: inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05);
+  -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+}
+html[data-shell].workspace-wide .event-category-menu[hidden] { display: none; }
+html[data-shell].workspace-wide .event-category-menu button {
+  display: flex; align-items: center; min-width: 0; height: calc(24 * var(--u)); min-height: 0; margin: 0; padding: calc(5 * var(--u)) calc(11 * var(--u));
+  border: 0; border-radius: calc(6.4 * var(--u)); color: var(--ink-3); background: transparent; box-shadow: none; transform: none;
+  font: 400 calc(10 * var(--ut)) / calc(14 * var(--ut)) var(--ch-font-sans); letter-spacing: 0; white-space: nowrap; text-align: left; cursor: pointer;
+}
+html[data-shell].workspace-wide .event-category-menu button:hover:not([aria-checked="true"]), html[data-shell].workspace-wide .event-category-menu button:focus-visible:not([aria-checked="true"]) { background: rgba(255, 255, 255, .6); }
+html[data-shell].workspace-wide .event-category-menu button:focus-visible { outline: 0; }
+html[data-shell].workspace-wide .event-category-menu button[aria-checked="true"] { color: #fff; background: rgba(43, 43, 43, .96); font-weight: 500; }
+@media (prefers-reduced-transparency: reduce) { html[data-shell].workspace-wide .event-category-menu { background: #f4f4f4; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+html[data-shell].workspace-wide #nextTaskContent .next-task-note { grid-column: 1 / -1; margin: 0; color: var(--ink-5); font: 400 calc(11 * var(--ut))/calc(16 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide #nextTaskContent:not(:has(.next-task-date)) .next-task { grid-row: auto; padding-bottom: 0; border: 0; font-size: calc(15 * var(--ut)); letter-spacing: .02em; }
+html[data-shell].workspace-wide #nextTaskContent:not(:has(.next-task-date)) .next-dot { display: none; }
+html[data-shell].workspace-wide #nextTaskContent:not(:has(.next-task-date)) .next-task-meta { grid-row: auto; grid-column: 1 / -1; margin: 0; font: 400 calc(12 * var(--ut))/calc(17 * var(--ut)) var(--ch-font-sans); color: var(--ink-5); }
+html[data-shell].workspace-wide .next-card .event-setting { position: absolute; top: calc(50.5 * var(--u)); right: calc(13 * var(--u)); width: auto; min-height: 0; margin: 0; padding: 0; border: 0; }
+html[data-shell].workspace-wide .next-card .event-setting .repeat-trigger { max-width: none; margin: 0; }
+html[data-shell].workspace-wide .next-card .event-setting > span { position: absolute; width: calc(1 * var(--u)); height: calc(1 * var(--u)); overflow: hidden; clip: rect(0 0 0 0); }
+html[data-shell].workspace-wide .next-card .event-setting strong { display: inline-flex; align-items: center; box-sizing: border-box; width: auto; min-width: calc(99 * var(--u)); gap: calc(4 * var(--u)); height: calc(24 * var(--u)); padding: 0 calc(12 * var(--u)) 0 calc(17 * var(--u)); border: 0; border-radius: calc(6 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); color: var(--ink-3); font: 400 calc(12 * var(--ut))/calc(15 * var(--ut)) var(--ch-font-sans); }
+/* 仅此一次 / 每天 show in full: the pill grows to its text (99 at least); only a long weekday list is cut. */
+html[data-shell].workspace-wide .next-card .event-setting .repeat-label { max-width: calc(120 * var(--u)); }
+html[data-shell].workspace-wide .next-card .event-setting strong::after { margin-left: auto; width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+html[data-shell].workspace-wide .event-details { gap: 0; margin: 0; }
+html[data-shell].workspace-wide .subtask-list { gap: calc(7.208 * var(--u)); margin: 0; }
+html[data-shell].workspace-wide .subtask-item { align-items: flex-start; gap: calc(5.767 * var(--u)); }
+html[data-shell].workspace-wide .subtask-toggle, html[data-shell].workspace-wide .subtask-add { min-height: calc(19 * var(--ut)); padding: 0; gap: calc(5.767 * var(--u)); font: 400 calc(12 * var(--ut))/calc(19 * var(--ut)) var(--ch-font-sans); color: var(--ink-1); }
+html[data-shell].workspace-wide .subtask-title { font: 400 calc(12 * var(--ut))/calc(19 * var(--ut)) var(--ch-font-sans); color: var(--ink-1); }
+html[data-shell].workspace-wide .subtask-add { margin-top: calc(7.208 * var(--u)); color: rgba(87, 87, 87, .5); }
+/* One marker column: the title's 10-wide dot, and every smaller dot (category, sub-items, add) 6 wide in its middle; the text after them starts at one edge. */
+html[data-shell].workspace-wide .subtask-dot { width: calc(6 * var(--u)); height: calc(6 * var(--u)); margin: 0 calc(2 * var(--u)); background: #c9c9c9; }
+html[data-shell].workspace-wide :is(.subtask-add, .subtask-new) .subtask-dot { background: none; box-shadow: inset 0 0 0 calc(.721 * var(--u)) #dcdcdc; }
+/* A new sub-item is typed in its own row, not a boxed input: the dot and the text start where an item's do, the field ends where an item's text ends
+   (the 26-wide remove button and its gap are kept free), and focus shows the same pale highlight as editing an item in place. The buttons sit under the text. */
+html[data-shell].workspace-wide .detail-form[data-form="subtask"] { gap: calc(7.208 * var(--u)); margin-top: calc(7.208 * var(--u)); }
+html[data-shell].workspace-wide .subtask-new { display: flex; align-items: center; gap: calc(5.767 * var(--u)); min-height: calc(19 * var(--ut)); padding-right: calc(26px + 5.767 * var(--u)); }
+html[data-shell].workspace-wide .detail-form .subtask-new-input { flex: 1; width: auto; min-width: 0; padding: 0; border: 0; border-radius: calc(3 * var(--u)); outline: 0; background: none; box-shadow: none; font: 400 calc(12 * var(--ut))/calc(19 * var(--ut)) var(--ch-font-sans); color: var(--ink-1); }
+html[data-shell].workspace-wide .detail-form .subtask-new-input:focus { background: rgba(255, 255, 255, .55); box-shadow: 0 0 0 calc(3 * var(--u)) rgba(255, 255, 255, .55); }
+html[data-shell].workspace-wide .detail-form[data-form="subtask"] .detail-form-actions { margin-left: calc((6 + 2 * 2 + 5.767) * var(--u)); }
+html[data-shell].workspace-wide .event-materials { margin: calc(10 * var(--u)) 0 0; padding: calc(10 * var(--u)) 0 0; border-top: calc(1 * var(--u)) solid rgba(30, 30, 30, .065); }
+html[data-shell].workspace-wide .material-list { gap: calc(6 * var(--u)); }
+html[data-shell].workspace-wide .material-open { box-sizing: border-box; min-height: calc(33.625 * var(--u)); padding: calc(6 * var(--u)); gap: calc(7.208 * var(--u)); border: 0; border-radius: calc(8 * var(--u)); background: rgba(255, 255, 255, .4); box-shadow: var(--fog-shadow); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); }
+html[data-shell].workspace-wide .material-icon { width: calc(21.625 * var(--u)); height: calc(21.625 * var(--u)); border-radius: calc(5.767 * var(--u)); background: #26282c; color: #fff; font: 700 calc(8.65 * var(--ut))/calc(10 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .material-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
+html[data-shell].workspace-wide .material-copy strong { color: var(--ink-1); font: 400 calc(12 * var(--ut))/calc(15 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .material-copy small { color: var(--ink-4); font: 400 calc(10 * var(--ut))/calc(13 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .material-add { box-sizing: border-box; width: 100%; height: calc(34 * var(--u)); margin: calc(6 * var(--u)) 0 0; border: calc(1 * var(--u)) dashed rgba(30, 30, 30, .14); border-radius: calc(8 * var(--u)); background-color: transparent; background-position: center; box-shadow: none; background-size: calc(16 * var(--u)) calc(16 * var(--u)); }
+html[data-shell].workspace-wide .next-card .card-actions { justify-content: flex-start; flex-wrap: wrap; gap: calc(6 * var(--u)); margin: 0; }
+html[data-shell].workspace-wide .next-card .card-actions button { min-width: 0; min-height: 0; padding: calc(4 * var(--u)) calc(10 * var(--u)); border: 0; border-radius: calc(6 * var(--u)); background: var(--fog-fill); box-shadow: var(--fog-shadow); color: var(--ink-3); font: 500 calc(11.4 * var(--ut))/calc(15 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .next-card .card-actions button:hover { background: rgba(255, 255, 255, .85); }
+html[data-shell].workspace-wide .next-card .card-actions [data-action="start"] { display: none; }
+/* The detail card has no complete button; the card actions only stay for reopening a finished event. */
+html[data-shell].workspace-wide .next-card .card-actions [data-action="complete"], html[data-shell].workspace-wide .next-card .card-actions:not(:has([data-action="reopen"], [data-action="demo"])) { display: none; }
+html[data-shell].workspace-wide .next-card .card-actions [data-action="complete"] { background: #26282c; color: #fff; }
+
+/* ---- week and month overview inside the new panel ---- */
+/* The calendar owns scrolling and ends above the visible input bar and shortcuts. */
+html[data-shell].workspace-wide .home-layout.is-range-overview > .home-timeline { padding: 0; overflow: hidden; }
+html[data-shell].workspace-wide .calendar-overview[data-range] { bottom: var(--range-bottom-inset, calc(90 * var(--u))); padding-bottom: calc(16 * var(--u)); scroll-padding: calc(16 * var(--u)); }
+/* The week timetable runs to the edges: its header and ruler stay put while the days scroll beneath them. */
+html[data-shell].workspace-wide .calendar-overview[data-range="week"] { padding: 0; scroll-padding: 0; }
+
+
+/* 事件库 runs the four columns across the whole panel; the left rail is gone. */
+/* The Mac window's content runs under the traffic lights: the compact layouts leave their strip free. */
+html.is-desktop:not(.workspace-wide):not(.desktop-capture) .app-shell { padding-top: calc(32 * var(--u)); }
+html.is-desktop.desktop-capture .capture-sheet { padding-top: calc(40 * var(--u)); }
+
+html:not(.workspace-wide) body.font-large .timeline-task.evc, html:not(.workspace-wide) body.font-large .evc-draft { --cu: calc(1.125 * var(--u)); }
+html:not(.workspace-wide) body.font-xlarge .timeline-task.evc, html:not(.workspace-wide) body.font-xlarge .evc-draft { --cu: calc(1.3125 * var(--u)); }
+
+/* ============================ 往日总结卡 · day summary (日程卡/日总结 735:2451) ============================
+   Past days only: the card sits just above the day's first event (55 above it, as drawn in 736:2450).
+   A floating layer with no side edges: the glass (fill, hairline, inner glow) is its own ::before layer whose
+   left and right ends dissolve into the page (--rc-fade wide each); the text sits inside the solid part, so the
+   content keeps the Figma width (up to 521) while the layer is --rc-fade wider on both sides. It never runs under
+   the right-hand detail card. Sizes are Figma pixels; text follows the font-size setting via --ut. */
+.day-recap { display: none; }
+html[data-shell].workspace-wide .day-recap {
+  --rc-fade: calc(30 * var(--u));
+  position: absolute; z-index: 1; isolation: isolate; left: calc(15 * var(--u) - var(--rc-fade)); bottom: calc((1440 - var(--ds-anchor, 0)) * var(--minute) + 55 * var(--u));
+  box-sizing: border-box; display: flex; flex-direction: column; gap: calc(10 * var(--u)); width: min(calc(521 * var(--u) + 2 * var(--rc-fade)), calc(var(--ds-vis, 100% + var(--tl-right)) - max(var(--tl-right), 291 * var(--u)) - 15 * var(--u) + var(--rc-fade) - 12 * var(--u)));
+  padding: calc(14 * var(--u)) var(--rc-fade) calc(16 * var(--u)); border: 0; background: none; color: var(--ink-1);
+}
+html[data-shell].workspace-wide .day-recap::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: calc(12 * var(--u)); background: rgba(255, 255, 255, .45);
+  box-shadow: inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .08), inset 0 0 calc(5 * var(--u)) rgba(255, 255, 255, .28);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--rc-fade), #000 calc(100% - var(--rc-fade)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--rc-fade), #000 calc(100% - var(--rc-fade)), transparent 100%);
+}
+html[data-shell].workspace-wide .day-recap[hidden] { display: none; }
+html[data-shell][data-timeline-drag] .day-recap { pointer-events: none; }
+html[data-shell].workspace-wide .day-recap p, html[data-shell].workspace-wide .day-recap dl, html[data-shell].workspace-wide .day-recap dd { margin: 0; }
+html[data-shell].workspace-wide .day-recap-date { color: var(--ink-3); font: 400 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .day-recap-opening { color: var(--ink-1); font: 700 calc(17 * var(--ut))/calc(23 * var(--ut)) var(--ch-font-serif-cjk); letter-spacing: .04em; }
+html[data-shell].workspace-wide .day-recap-rule { height: calc(.5 * var(--u)); background: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .1) 12%, rgba(0, 0, 0, .1) 88%, transparent 100%); }
+html[data-shell].workspace-wide .day-recap-text { overflow-wrap: anywhere; color: var(--ink-1); font: 400 calc(13 * var(--ut))/calc(16 * var(--ut)) var(--ch-font-sans); }
+/* Both ends of the strip fade out instead of ending in a hard cap (same soft ends as the hour lines). */
+html[data-shell].workspace-wide .day-recap-track { touch-action: pan-y; position: relative; height: calc(8 * var(--u)); overflow: hidden; border-radius: calc(4 * var(--u)); background: rgba(0, 0, 0, .05);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 calc(28 * var(--u)), #000 calc(100% - 28 * var(--u)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 calc(28 * var(--u)), #000 calc(100% - 28 * var(--u)), transparent 100%); }
+html[data-shell].workspace-wide .day-recap-track i { position: absolute; top: 0; bottom: 0; min-width: calc(3 * var(--u)); border-radius: calc(2 * var(--u)); background: var(--evc-color); opacity: .75; }
+html[data-shell].workspace-wide .day-recap-ends { display: flex; justify-content: space-between; margin-top: calc(4 * var(--u)); color: var(--ink-5); font: italic 400 calc(9 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-serif-latin); }
+html[data-shell].workspace-wide .day-recap-stats { display: flex; gap: calc(28 * var(--u)); }
+html[data-shell].workspace-wide .day-recap-stats div { display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+html[data-shell].workspace-wide .day-recap-stats dt { color: var(--ink-4); font: 400 calc(8.5 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .day-recap-stats dd { color: var(--ink-1); font: italic 600 calc(15 * var(--ut))/calc(20 * var(--ut)) var(--ch-font-serif-latin); }
+html[data-shell].workspace-wide .day-recap-unfinished { display: flex; align-items: center; gap: calc(8 * var(--u)); }
+html[data-shell].workspace-wide .day-recap-unfinished p { color: var(--ink-1); font: 400 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .day-recap-readd {
+  box-sizing: border-box; min-width: 0; min-height: 0; padding: calc(4 * var(--u)) calc(10 * var(--u)); border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .1); border-radius: 100px; background: rgba(255, 255, 255, .6);
+  box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .05); color: var(--ink-1); font: 400 calc(9 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); white-space: nowrap; cursor: pointer;
+}
+html[data-shell].workspace-wide .day-recap-readd:hover { background: rgba(255, 255, 255, .85); }
+html[data-shell].workspace-wide .day-recap-readd:focus-visible { outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u)); }
+/* Hover on the strip: a small glass label above it naming what was running at that point. */
+html[data-shell].workspace-wide .day-recap-shape { position: relative; cursor: crosshair; }
+html[data-shell].workspace-wide .day-recap-tip {
+  position: absolute; z-index: 2; bottom: calc(100% - 2 * var(--u)); left: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(3 * var(--u)); width: max-content; max-width: calc(260 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u));
+  border-radius: calc(8 * var(--u)); background: rgba(255, 255, 255, .97); box-shadow: 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .08), 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .1); -webkit-backdrop-filter: blur(calc(12 * var(--u))); backdrop-filter: blur(calc(12 * var(--u))); pointer-events: none;
+}
+html[data-shell].workspace-wide .day-recap-tip[hidden] { display: none; }
+html[data-shell].workspace-wide .day-recap-tip.is-below { bottom: auto; top: calc(100% + 2 * var(--u)); }
+html[data-shell].workspace-wide .day-recap-tip em { color: var(--ink-5); font: italic 400 calc(9 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-serif-latin); }
+html[data-shell].workspace-wide .day-recap-tip-row { display: flex; flex-direction: column; padding-left: calc(8 * var(--u)); border-left: calc(2.5 * var(--u)) solid var(--evc-color); }
+html[data-shell].workspace-wide .day-recap-tip-row strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-1); font: 500 calc(10 * var(--ut))/calc(14 * var(--ut)) var(--ch-font-sans); overflow-wrap: anywhere; }
+html[data-shell].workspace-wide .day-recap-tip-row span, html[data-shell].workspace-wide .day-recap-tip-none { color: var(--ink-4); font: 400 calc(9 * var(--ut))/calc(12 * var(--ut)) var(--ch-font-sans); }
+
+/* ============================ 状态层 · states of the wide workspace ============================
+   The redesigned surfaces kept falling back to the earlier look in their STATES (focus, hover, active, disabled,
+   collapsed): the old global rules in styles.css / frontend-refresh.css still won on specificity or were never
+   overridden. This block is the one place those states are defined for html.workspace-wide, so a component
+   that is restyled does not also need its own focus / hover / disabled patch. Narrow layouts and the surfaces
+   that were never restyled (dialogs, toast, reminder and conflict panels) are left as they are. */
+
+/* Focus: a graphite ring for what you press, a soft ring for fields. (:where keeps the specificity low,
+   so chat.css and the event card, which define the same ring themselves, still win.) */
+html.workspace-wide :where(button, a[href], summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u));
+}
+html.workspace-wide :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select):focus-visible {
+  outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .2); outline-offset: calc(1 * var(--u));
+}
+html.workspace-wide input[type="checkbox"], html.workspace-wide input[type="radio"] { accent-color: #26282c; }
+/* The file input sits invisibly inside its label: the label wears the ring. */
+html.workspace-wide .import-button:has(input:focus-visible) {
+  outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u)); border-radius: calc(8 * var(--u));
+}
+
+/* Compact controls are not 44px touch targets here: a 44px box made the ring and the hover fill taller than the control. */
+html.workspace-wide :is(#openSettings, .ata-sync-status, .next-card .detail-form-actions .text-button, .next-card .event-setting .repeat-trigger) { min-height: 0; }
+html.workspace-wide .schedule-toolbar .date-control { min-height: calc(28.83 * var(--u)); }
+html.workspace-wide .next-card .event-setting .repeat-trigger { border-radius: calc(6 * var(--u)); }
+/* The title-bar arrows are rotated, so give them a square box (same 13 of layout width) for a square ring. */
+html[data-shell].workspace-wide .schedule-toolbar .date-browse .icon-button { width: calc(28.83 * var(--u)); min-width: 0; height: calc(28.83 * var(--u)); min-height: 0; margin: 0 calc(-7.915 * var(--u)); border-radius: calc(8 * var(--u)); }
+
+/* Hover / pressed: the old fills were opaque cool white on glass, or beat the new ones on specificity. */
+html[data-shell].workspace-wide .next-card .card-actions [data-action="complete"]:hover { background: #3a3d42; }
+html[data-shell].workspace-wide .schedule-toolbar .range-switch button:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, .5); }
+html[data-shell].workspace-wide .reminder-channel-switch button:hover:not([aria-pressed="true"]),
+html[data-shell].workspace-wide .reminder-prompt-actions button:hover:not(.reminder-prompt-accept), html[data-shell].workspace-wide .ata-auth-switch button:hover:not([aria-selected="true"]),
+html[data-shell].workspace-wide .ata-account-popover .ata-popover-row:hover:not(.primary-button) { background: rgba(0, 0, 0, .06); }
+html[data-shell].workspace-wide .detail-remove:hover { background: rgba(0, 0, 0, .05); color: var(--ink-2); }
+html[data-shell].workspace-wide .material-item:hover .material-open { background: rgba(255, 255, 255, .85); }
+html[data-shell].workspace-wide .material-add:hover { background-color: rgba(255, 255, 255, .4); }
+html[data-shell].workspace-wide .month-cell:is([data-kind="weekend"], [data-kind="holiday"], [data-kind="outside"]):hover { background-color: rgba(255, 255, 255, .25); }
+html[data-shell].workspace-wide .month-panel .today-task-item:hover { background: rgba(255, 255, 255, .4); }
+html[data-shell].workspace-wide .home-global .overdue-readd:hover { background: rgba(255, 255, 255, .85); }
+html.workspace-wide .home-global .overdue-row:hover .overdue-actions, html.workspace-wide .home-global .overdue-row:has(:focus-visible) .overdue-actions { max-height: calc(34 * var(--u)); padding: calc(4 * var(--u)); }
+html.workspace-wide .ata-account-dialog .primary-button:hover:not(:disabled) { background: #3a3d42; }
+html.workspace-wide .ata-account-dialog :is(.outline-button, .close-button):hover:not(:disabled) { background: rgba(255, 255, 255, .85); }
+html.workspace-wide .ata-account-dialog .text-button:hover:not(:disabled) { color: var(--ink-1); }
+/* A disabled button is inert: it keeps its own resting colour instead of lighting up on hover. */
+html.workspace-wide :is(.primary-button, .outline-button):disabled { pointer-events: none; }
+
+/* The sub-item "add" form: the same glass buttons as the card's own actions. */
+html[data-shell].workspace-wide .next-card .detail-form-actions .outline-button { border: 0; background: var(--fog-fill); box-shadow: var(--fog-shadow); color: var(--ink-3); }
+html[data-shell].workspace-wide .next-card .detail-form-actions .outline-button:hover { background: rgba(255, 255, 255, .85); }
+html[data-shell].workspace-wide .next-card .detail-form-actions .text-button { padding: calc(4 * var(--u)) calc(2 * var(--u)); color: var(--ink-4); font: 400 calc(11.4 * var(--ut))/calc(15 * var(--ut)) var(--ch-font-sans); }
+html[data-shell].workspace-wide .next-card .detail-form-actions .text-button:hover { color: var(--ink-1); }
+
+/* Done and open sub-items differ by the dot (Figma 699:2158: #8f8f8f against #c9c9c9). */
+html[data-shell].workspace-wide .subtask-item[data-done="true"] .subtask-dot { background: #8f8f8f; }
+/* The repeat menu opens downward at the full 188 width: above the detail card there is no room for it. */
+html.workspace-wide .repeat-menu { max-width: none; }
+html.workspace-wide .repeat-menu.opens-up { top: calc(100% + 4 * var(--u)); bottom: auto; }
+/* A collapsed group gives its space back. */
+html[data-shell].workspace-wide .task-group.is-collapsed { min-height: 0; }
+/* A row jumped to from the overdue list wears the same selected look as an active row. */
+html[data-shell].workspace-wide .home-global .overdue-row.is-jumped .today-task-item {
+  background: linear-gradient(90deg, rgba(255, 255, 255, .6), rgba(244, 244, 255, .6)); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .02), inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .1), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2);
+}
+html[data-shell].workspace-wide .home-global .overdue-row.is-jumped .today-task-item::before { box-shadow: none; }
+/* The lift of a card being dragged or settling must also beat the hover and selected looks. */
+html[data-shell] .timeline-task.evc.is-dragging:hover, html[data-shell] .timeline-task.evc.is-dragging.is-selected, html[data-shell] .timeline-task.evc.is-dragging.is-selected:hover,
+html[data-shell] .timeline-task.evc.is-settling:hover, html[data-shell] .timeline-task.evc.is-settling.is-selected, html[data-shell] .timeline-task.evc.is-settling.is-selected:hover {
+  background: rgba(255, 255, 255, .86) !important; box-shadow: 0 calc(10 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, .14);
+}
+
+/* ---- 状态层 · second pass (re-measured leftovers) ---- */
+/* Focus rings inside the clipped side columns are drawn inward: the column's overflow cut an outward ring on its left edge. */
+html.workspace-wide :is(.home-global, .pack-columns) :focus-visible { outline-offset: calc(-2 * var(--u)); }
+/* The calendar cells keep their own ring rule (opaque 2px); say it once, the same as everything else. */
+html.workspace-wide .calendar-overview :is(.month-cell, .week-head, .range-chip, .span-block, .span-slot, .month-panel button):focus-visible { outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u)); }
+/* Text buttons outside the dialogs are ink, not the old teal. */
+html.workspace-wide :is(.schedule-toolbar, .home-timeline, .save-status, #packView) .text-button { color: var(--ink-3); }
+html.workspace-wide :is(.schedule-toolbar, .home-timeline, .save-status, #packView) .text-button:hover { color: var(--ink-1); }
+/* The sub-item / link form: error and placeholder in the chat's ink, 添加 typeset like the card's own action buttons. */
+html.workspace-wide .detail-form .form-error { color: var(--ch-warn, #8f3a2a); }
+html.workspace-wide .detail-form input::placeholder { color: var(--ink-4); opacity: 1; }
+html[data-shell].workspace-wide .next-card .detail-form-actions .outline-button { font-weight: 500; font-size: calc(11.2 * var(--ut)); line-height: calc(15 * var(--ut)); border-radius: calc(6 * var(--u)); padding: calc(4 * var(--u)) calc(10 * var(--u)); }
+/* ===== 日期日历 (Figma 521:1178) =====
+   Hovering the date brings up a glass backing (日期 · 悬停底 526:1184) and a calendar icon on its corner
+   (日历图标 · 悬停出现 526:1185); the icon opens a month calendar under the date (日历 · 点击图标展开 526:1189).
+   The system date picker is not used: #viewDate only carries the value. Text follows 字号 through --dct. */
+.date-pill { --dct: var(--ut, calc(1px * var(--dc-font, 1))); --dc-glass: inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05); position: relative; isolation: isolate; }
+body.font-large { --dc-font: 1.125; }
+body.font-xlarge { --dc-font: 1.3125; }
+.date-control { cursor: default; }
+.date-control input { pointer-events: none; }
+.date-pill::before { content: ""; position: absolute; z-index: -1; inset: calc(-2 * var(--u)) calc(-6 * var(--u)); border-radius: calc(8 * var(--u)); background: rgba(255, 255, 255, .45); box-shadow: var(--dc-glass); -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u))); opacity: 0; transition: opacity .12s ease; pointer-events: none; }
+.date-pill:hover::before, .date-pill:has(:focus-visible)::before, .date-pill:has([aria-expanded="true"])::before { opacity: 1; }
+.date-calendar-trigger {
+  position: absolute; z-index: 2; top: calc(-9 * var(--u)); right: calc(-12 * var(--u));
+  display: grid; place-items: center; width: calc(18 * var(--u)); min-width: 0; height: calc(18 * var(--u)); min-height: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 50%; color: var(--ink-3, #444); background: rgba(244, 244, 244, .88); box-shadow: var(--dc-glass);
+  -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+  opacity: 0; pointer-events: none; transform: none; transition: opacity .12s ease; cursor: pointer;
+}
+/* A 28-unit target around the 18-unit icon. */
+.date-calendar-trigger::after { content: ""; position: absolute; inset: calc(-5 * var(--u)); border-radius: 50%; }
+.date-pill:hover .date-calendar-trigger, .date-calendar-trigger:focus-visible, .date-calendar-trigger[aria-expanded="true"] { opacity: 1; pointer-events: auto; }
+.date-calendar-trigger:hover { background: #fff; }
+.date-calendar-trigger svg { width: calc(11 * var(--u)); height: calc(11 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; }
+/* 周 / 月 already draw the date on its own glass pill: no second backing, the icon sits on that pill's corner. */
+html.workspace-wide:is([data-range="week"], [data-range="month"]) .schedule-toolbar .date-pill::before { display: none; }
+html.workspace-wide:is([data-range="week"], [data-range="month"]) .schedule-toolbar .date-calendar-trigger { top: calc(-7 * var(--u)); right: calc(-6 * var(--u)); }
+.date-calendar {
+  position: absolute; z-index: 30; top: calc(100% + calc(10.17 * var(--u))); left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; gap: calc(6 * var(--u)); box-sizing: border-box; width: calc(248 * var(--u)); padding: calc(12 * var(--u));
+  border-radius: calc(14 * var(--u)); color: var(--ink-1, #1e1e1e); background: rgba(244, 244, 244, .88);
+  /* The prototype switches this panel's background blur off: what lies behind shows faintly through the 88% fill. */
+  box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, .7), inset 0 0 calc(5 * var(--u)) rgba(255, 255, 255, .28), 0 calc(4 * var(--u)) calc(24 * var(--u)) rgba(10, 0, 58, .1);
+  white-space: normal; text-align: left; letter-spacing: 0; font: 400 calc(11 * var(--dct)) / calc(14 * var(--dct)) var(--ch-font-sans); cursor: default;
+}
+.date-calendar[hidden] { display: none; }
+.date-calendar button { min-width: 0; min-height: 0; margin: 0; border: 0; box-shadow: none; transform: none; font: inherit; letter-spacing: 0; cursor: pointer; }
+.dc-head { display: flex; align-items: center; justify-content: space-between; height: calc(24 * var(--u)); padding: 0 calc(2 * var(--u)) calc(2 * var(--u)) calc(4 * var(--u)); }
+.dc-title { color: var(--ink-1, #1e1e1e); font: 500 calc(13 * var(--dct)) / calc(18 * var(--dct)) Inter, var(--ch-font-sans); }
+.dc-steps { display: flex; gap: calc(4 * var(--u)); }
+.date-calendar .dc-step, .date-calendar .dc-today { color: var(--ink-3, #444); background: rgba(255, 255, 255, .45); box-shadow: var(--dc-glass); }
+.date-calendar .dc-step { display: grid; place-items: center; width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: 0; border-radius: calc(6 * var(--u)); }
+.dc-step svg { width: calc(12 * var(--u)); height: calc(12 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.dc-weekdays, .dc-days { display: grid; grid-template-columns: repeat(7, calc(32 * var(--u))); }
+.dc-weekdays span { display: grid; place-items: center; height: calc(20 * var(--u)); color: var(--ink-4, #575757); font-size: calc(10 * var(--dct)); line-height: calc(14 * var(--dct)); }
+.dc-days { row-gap: calc(6 * var(--u)); }
+.date-calendar .dc-day { width: calc(32 * var(--u)); height: calc(28 * var(--u)); padding: 0; border-radius: calc(7 * var(--u)); color: var(--ink-1, #1e1e1e); background: transparent; font-family: Inter, var(--ch-font-sans); }
+.date-calendar .dc-day.is-outside { color: rgba(30, 30, 30, .3); }
+.date-calendar .dc-day:hover:not([aria-pressed="true"]) { background: rgba(255, 255, 255, .6); }
+.date-calendar .dc-day.is-today:not([aria-pressed="true"]) { font-weight: 500; box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(43, 43, 43, .35); }
+.date-calendar .dc-day[aria-pressed="true"] { color: #fff; background: rgba(43, 43, 43, .96); font-weight: 500; }
+.dc-foot { display: flex; align-items: center; justify-content: space-between; height: calc(29 * var(--u)); box-sizing: border-box; padding: calc(8 * var(--u)) calc(2 * var(--u)) 0 calc(4 * var(--u)); border-top: calc(1 * var(--u)) solid rgba(30, 30, 30, .08); }
+.dc-foot span { color: rgba(87, 87, 87, .85); font-size: calc(10 * var(--dct)); line-height: calc(14 * var(--dct)); }
+.date-calendar .dc-today { height: calc(20 * var(--u)); padding: calc(3 * var(--u)) calc(10 * var(--u)); border-radius: calc(6 * var(--u)); font-size: calc(10 * var(--dct)); font-weight: 500; line-height: calc(14 * var(--dct)); }
+.date-calendar .dc-step:hover, .date-calendar .dc-today:hover { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .date-pill::before, .date-calendar-trigger { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .date-calendar, .date-calendar-trigger { background: #f4f4f4; -webkit-backdrop-filter: none; backdrop-filter: none; } .date-pill::before { background: #f7f7f7; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* ===== 左栏查看方式 (Figma 509:3333 分类查看, 521:1178 聚合查看) =====
+   The label beside the column title opens the 查看方式 menu (下拉 · 查看方式 523:1188). 分类查看 keeps the grouped
+   lists; 聚合查看 uses the same compact rows in one column, with each event's state on the right. */
+.aggregate-section { display: none; }
+html[data-shell].workspace-wide .side-view { position: relative; display: flex; }
+html[data-shell].workspace-wide .shell-side-filter { min-width: 0; min-height: 0; margin-right: 0; margin-bottom: 0; margin-left: 0; padding: 0; border: 0; border-radius: calc(4 * var(--u)); background: none; box-shadow: none; transform: none; cursor: pointer; }
+html[data-shell].workspace-wide .shell-side-filter:hover { color: var(--ink-1); }
+html[data-shell].workspace-wide .shell-side-filter img { transition: transform .12s ease; }
+html[data-shell].workspace-wide .shell-side-filter[aria-expanded="true"] img { transform: rotate(180deg); }
+/* Open, the head sits above the event column it drops over. */
+html[data-shell].workspace-wide .shell-side-head:has([aria-expanded="true"]) { z-index: 13; }
+html[data-shell].workspace-wide .side-view-menu {
+  position: absolute; z-index: 1; top: calc(100% + calc(8 * var(--u))); left: calc(7 * var(--u));
+  display: flex; flex-direction: column; gap: calc(1.5 * var(--u)); box-sizing: border-box; min-width: calc(68 * var(--u)); padding: calc(3 * var(--u));
+  border-radius: calc(8.5 * var(--u)); background: rgba(244, 244, 244, .88);
+  box-shadow: inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(255, 255, 255, .2), inset 0 0 calc(8 * var(--u)) rgba(255, 255, 255, .22), 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05);
+  -webkit-backdrop-filter: blur(calc(24 * var(--u))); backdrop-filter: blur(calc(24 * var(--u)));
+}
+html[data-shell].workspace-wide .side-view-menu[hidden] { display: none; }
+html[data-shell].workspace-wide .side-view-menu button {
+  display: flex; align-items: center; min-width: 0; height: calc(24 * var(--u)); min-height: 0; margin: 0; padding: calc(5 * var(--u)) calc(11 * var(--u));
+  border: 0; border-radius: calc(6.4 * var(--u)); color: var(--ink-3); background: transparent; box-shadow: none; transform: none;
+  font: 400 calc(10 * var(--ut)) / calc(14 * var(--ut)) var(--ch-font-sans); letter-spacing: 0; white-space: nowrap; text-align: left; cursor: pointer;
+}
+html[data-shell].workspace-wide .side-view-menu button:hover:not([aria-checked="true"]) { background: rgba(255, 255, 255, .6); }
+html[data-shell].workspace-wide .side-view-menu button[aria-checked="true"] { color: #fff; background: rgba(43, 43, 43, .96); font-weight: 500; }
+/* 聚合查看 replaces the four groups; it is the same 191-wide column. */
+html[data-shell].workspace-wide .home-global[data-side-view="aggregate"] > :is(.today-section, .unscheduled-box, .overdue-section, .completed-section) { display: none; }
+html[data-shell].workspace-wide .home-global:not([data-side-view="aggregate"]) > .aggregate-section { display: none; }
+html[data-shell].workspace-wide .home-global[data-side-view="aggregate"] > .aggregate-section { display: flex; order: 0; }
+/* Row geometry, colour bars, neutral status text and interaction states come from the grouped lists. */
+html[data-shell].workspace-wide .home-global #aggregateTaskList [data-agg="completed"] strong { color: rgba(50, 50, 50, .55); }
+html[data-shell].workspace-wide .home-global #aggregateTaskList [data-agg="completed"] small { color: rgba(87, 87, 87, .7); }
+@media (prefers-reduced-motion: reduce) { html[data-shell].workspace-wide .shell-side-filter img { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { html[data-shell].workspace-wide .side-view-menu { background: #f4f4f4; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+
+/* ============================ 提醒型事件 · reminders (Figma 843:2198) ============================
+   A start or an end with no length. On the day timeline: a white capsule (event-colour dot, time, title) with a
+   diamond on the time line to its left; in lists the colour bar becomes a diamond. Several within one capsule's
+   height fold into one 「N 个提醒」 capsule. Capsules only ever sit in the first column. */
+html[data-shell] .timeline-point, html[data-shell] .timeline-point-group {
+  position: absolute; z-index: 3; box-sizing: border-box; display: flex; align-items: center;
+  left: calc(var(--col) * 126 * var(--u)); width: calc(131 * var(--u)); height: calc(24 * var(--u)); min-height: 0; margin-top: calc(-12 * var(--u));
+  padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; transform: none; transition: none;
+  color: var(--ink-1); font-family: var(--ch-font-sans); cursor: grab; touch-action: none;
+}
+html[data-shell] .timeline-point-group { cursor: default; }
+/* Alone in its time: two columns long (126 + 116), so the title is cut short far less often. */
+html[data-shell] .timeline-point.is-wide { width: calc(257 * var(--u)); }
+html[data-shell] .timeline-point.is-wide .tp-pill { flex: 1 1 auto; width: calc(242 * var(--u)); max-width: calc(242 * var(--u)); }
+html[data-shell] .timeline-point:hover, html[data-shell] .timeline-point-group:hover { z-index: 5; transform: none; box-shadow: none; }
+html[data-shell] .timeline-point .tp-tick, html[data-shell] .timeline-point-group .tp-tick { flex: none; width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin-left: calc(3 * var(--u)); background: var(--evc-color); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+html[data-shell] .timeline-point .tp-link, html[data-shell] .timeline-point-group .tp-link { flex: none; width: calc(5 * var(--u)); height: calc(1 * var(--u)); background: var(--evc-color); opacity: .45; }
+html[data-shell] .tp-pill {
+  flex: 0 1 auto; min-width: 0; max-width: calc(116 * var(--u)); height: calc(24 * var(--u)); box-sizing: border-box; display: inline-flex; align-items: center; gap: calc(5 * var(--u));
+  padding: 0 calc(9 * var(--u)) 0 calc(7 * var(--u)); border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .06); border-radius: calc(11 * var(--u)); background: #fff;
+  box-shadow: 0 calc(4 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .05), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .06);
+  color: var(--ink-1); font: 500 calc(12 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); white-space: nowrap; text-align: left; transition: box-shadow .12s;
+}
+html[data-shell] button.tp-pill { appearance: none; cursor: pointer; }
+html[data-shell] .tp-dot { flex: none; box-sizing: border-box; width: calc(8 * var(--u)); height: calc(8 * var(--u)); border-radius: 50%; background: var(--evc-color); }
+html[data-shell] .tp-time { flex: none; font: italic 600 calc(11 * var(--u))/calc(16 * var(--u)) var(--ch-font-serif-latin); }
+html[data-shell] .tp-until { flex: none; font: 500 calc(10 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); color: var(--ink-4); }
+html[data-shell] .tp-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html[data-shell] .tp-pill--group { max-width: calc(150 * var(--u)); }
+html[data-shell] .tp-pill--group .tp-title, html[data-shell] .tp-pill--group .tp-time { flex: none; }
+html[data-shell] .tp-done { flex: none; color: var(--ink-3); }
+html[data-shell] .tp-late { flex: none; font: 400 calc(10 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); color: #d2763a; }
+html[data-shell] .timeline-point:hover .tp-pill { box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, .14), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .06); }
+html[data-shell] .timeline-point.is-selected .tp-pill, html[data-shell] .timeline-point.is-selected:hover .tp-pill { background: color-mix(in srgb, var(--evc-color) 6%, #fff); box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(60, 51, 89, .18), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .04); }
+html[data-shell] .timeline-point:focus-visible { outline: none; }
+html[data-shell] .timeline-point:focus-visible .tp-pill { outline: calc(2 * var(--u)) solid rgba(38, 40, 44, .55); outline-offset: calc(2 * var(--u)); }
+html[data-shell] .timeline-point.is-dragging { z-index: 8; opacity: 1; outline: none; }
+html[data-shell] .timeline-point.is-dragging .tp-pill { box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) rgba(0, 0, 0, .18), inset 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .06); }
+/* Overdue keeps the hollow dot and the orange 逾期 word, but the diamond, link and ring stay the category colour. */
+html[data-shell] .timeline-point.is-missed .tp-dot { background: transparent; border: calc(1.4 * var(--u)) solid var(--evc-color); }
+/* 「N 个提醒」 */
+html[data-shell] .tp-dots { flex: none; display: inline-flex; padding-left: calc(2 * var(--u)); }
+html[data-shell] .tp-dots i { width: calc(7 * var(--u)); height: calc(7 * var(--u)); margin-left: calc(-2 * var(--u)); border-radius: 50%; background: var(--evc-color); box-shadow: 0 0 0 calc(1 * var(--u)) #fff; }
+html[data-shell] .tp-caret { flex: none; font-size: calc(9 * var(--u)); color: var(--ink-4); }
+html[data-shell] .tp-list { position: absolute; z-index: 6; top: calc(28 * var(--u)); left: calc(15 * var(--u)); display: none; flex-direction: column; gap: calc(2 * var(--u)); min-width: calc(110 * var(--u)); max-width: calc(180 * var(--u)); box-sizing: border-box; padding: calc(6 * var(--u)); border-radius: calc(10 * var(--u)); background: #fff; box-shadow: 0 calc(6 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, .12); }
+html[data-shell] .timeline-point-group.is-open .tp-list { display: flex; }
+html[data-shell] .tp-row { appearance: none; display: flex; align-items: center; gap: calc(6 * var(--u)); min-width: 0; padding: calc(3 * var(--u)) calc(4 * var(--u)); border: 0; border-radius: calc(6 * var(--u)); background: none; color: var(--ink-1); font: 500 calc(11 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); text-align: left; cursor: pointer; }
+html[data-shell] .tp-row:hover { background: rgba(0, 0, 0, .04); }
+html[data-shell] .tp-row .tp-dot { width: calc(7 * var(--u)); height: calc(7 * var(--u)); }
+/* The full title, shown when a capsule's title was cut short. */
+.tp-tip { position: fixed; z-index: 30; max-width: calc(260 * var(--u)); box-sizing: border-box; padding: calc(6 * var(--u)) calc(10 * var(--u)); border-radius: calc(8 * var(--u)); background: #26282c; color: #fff; font: 400 calc(11 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, .18); pointer-events: none; }
+.tp-tip[hidden] { display: none; }
+/* In lists, a reminder's colour bar is a diamond. */
+html[data-shell] .today-task-item[data-point]::before { width: calc(9 * var(--u)) !important; height: calc(9 * var(--u)) !important; border-radius: 0 !important; box-shadow: none !important; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+html[data-shell] .range-chip[data-point] .event-bar { width: calc(8 * var(--cal, var(--u))) !important; height: calc(8 * var(--cal, var(--u))) !important; border-radius: 0 !important; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+html[data-shell] .range-chip-time { flex: none; font: italic 600 calc(10 * var(--cal, var(--u)))/1.4 var(--ch-font-serif-latin); color: var(--ink-3); }
+/* The old glass card paint (and its hover / selected states) must not reach the capsule's box. */
+html[data-shell].workspace-wide .timeline-task.timeline-point, html[data-shell].workspace-wide .timeline-task.timeline-point:hover,
+html[data-shell].workspace-wide .timeline-task.timeline-point.is-selected, html[data-shell].workspace-wide .timeline-task.timeline-point.is-selected:hover {
+  padding: 0; border: 0; border-radius: 0; background: none !important; box-shadow: none !important; outline: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible;
+}
+/* 补上时间 in the detail card (Figma 972:2466): three choices, the chosen one outlined, the span read live below. */
+.point-fill { grid-column: 1 / -1; margin: calc(6 * var(--u)) 0 0; padding-top: calc(10 * var(--u)); border-top: calc(.5 * var(--u)) solid rgba(0, 0, 0, .08); font-family: var(--ch-font-sans); }
+/* The head is the fold button: its arrow sits where the collapsed 添加时间 row keeps its own, pointing up. */
+.point-fill .pf-fold { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: calc(24 * var(--u)); margin: 0 0 calc(2 * var(--u)); padding: 0 calc(2 * var(--u)); border: 0; background: transparent; color: var(--ink-2); font: 400 calc(12 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); text-align: left; cursor: pointer; }
+.point-fill .pf-fold svg { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.point-fill--collapsed { padding-top: calc(10 * var(--u)); }
+.point-fill .pf-collapsed { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: calc(24 * var(--u)); padding: 0 calc(2 * var(--u)); border: 0; background: transparent; color: var(--ink-2); font: 400 calc(12 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); text-align: left; cursor: pointer; }
+.point-fill .pf-collapsed svg { flex: none; width: calc(16 * var(--u)); height: calc(16 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.point-fill .pf-option { position: relative; display: flex; align-items: center; gap: calc(10 * var(--u)); margin-top: calc(6 * var(--u)); padding: calc(9 * var(--u)) calc(10 * var(--u)) calc(9 * var(--u)) calc(12 * var(--u)); border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .08); border-radius: calc(8 * var(--u)); background: rgba(255, 255, 255, .8); cursor: pointer; }
+.point-fill .pf-option.is-on { border: calc(1.2 * var(--u)) solid #26282c; padding: calc(8.3 * var(--u)) calc(9.3 * var(--u)) calc(8.3 * var(--u)) calc(11.3 * var(--u)); }
+.point-fill .pf-option input { flex: none; width: calc(13 * var(--u)); height: calc(13 * var(--u)); margin: 0; accent-color: #26282c; }
+.point-fill .pf-option:has(input:disabled) { opacity: .5; cursor: default; }
+.point-fill .pf-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: calc(2 * var(--u)); }
+.point-fill .pf-text strong { font: 500 calc(12 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); color: var(--ink-1); white-space: pre; }
+.point-fill .pf-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 calc(11 * var(--u))/calc(14 * var(--u)) var(--ch-font-sans); color: var(--ink-3); }
+.point-fill .pf-time { flex: none; height: calc(24 * var(--u)); padding: 0 calc(6 * var(--u)); border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .1); border-radius: calc(6 * var(--u)); background: #fff; color: var(--ink-1); font: italic 600 calc(11 * var(--u))/1 var(--ch-font-serif-latin); }
+.point-fill .pf-foot { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--u)); margin-top: calc(12 * var(--u)); }
+.point-fill .pf-span { min-width: 0; color: var(--ink-3); font: 400 calc(10 * var(--u))/calc(14 * var(--u)) var(--ch-font-sans); }
+.point-fill .pf-actions { display: flex; flex: none; align-items: center; gap: calc(6 * var(--u)); }
+.point-fill .pf-go { box-sizing: border-box; flex: none; height: calc(21.625 * var(--u)); min-height: 0; padding: 0 calc(10 * var(--u)); border: 0; border-radius: calc(6 * var(--u)); font: 500 calc(11 * var(--u))/1 var(--ch-font-sans); cursor: pointer; }
+.point-fill .pf-go { background: #26282c; color: #fff; }
+/* 补上时间 in a pack card (Figma 972:12351): two small chips; the first opens a time list. */
+.pack-fill { display: flex; flex-wrap: wrap; align-items: center; gap: calc(6 * var(--u)); margin: calc(8 * var(--u)) 0 0; }
+.pack-fill-label { color: var(--ink-2); font: 400 calc(12 * var(--u))/calc(16 * var(--u)) var(--ch-font-sans); }
+html.workspace-wide #packView .pack-fill-chip, html.workspace-wide #packView .pack-fill-time { box-sizing: border-box; min-width: 0; min-height: 0; margin: 0; box-shadow: none; transform: none; letter-spacing: 0; line-height: 1; }
+.pack-fill-chip, .pack-fill-time { height: calc(22 * var(--u)); padding: 0 calc(9 * var(--u)); border: calc(.5 * var(--u)) solid rgba(0, 0, 0, .1); border-radius: calc(11 * var(--u)); background: #fff; color: var(--ink-1); font: 400 calc(11 * var(--u))/1 var(--ch-font-sans); cursor: pointer; }
+html.workspace-wide #packView .pack-fill-label { font-size: calc(11 * var(--u)); color: var(--ink-3); }
+html.workspace-wide #packView .pack-card[data-point] .pack-card-title::before { width: calc(9 * var(--u)); height: calc(9 * var(--u)); border-radius: 0; box-shadow: none; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }

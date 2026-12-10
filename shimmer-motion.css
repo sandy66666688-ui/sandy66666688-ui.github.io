@@ -1,0 +1,38 @@
+/* Progressive enhancement: the unanimated source is readable without JavaScript. */
+.shimmer-scene{background:linear-gradient(214.4deg,#000 -.94%,#727e58 85.6%);background-size:100% 1043.6806cqw;background-repeat:no-repeat;background-color:#727e58}
+.motion-white-surface{position:absolute;left:0;top:82.986111cqw;width:100%;height:330.972222cqw;background:#fff;pointer-events:none;z-index:0}
+.artwork-tile{position:relative;z-index:1}
+.motion-region{position:absolute;z-index:2;visibility:hidden;pointer-events:none}
+.motion-region img{display:block;width:100%;height:100%;max-width:none;-webkit-mask-image:var(--region-mask);mask-image:var(--region-mask);-webkit-mask-size:100% 100%;mask-size:100% 100%;mask-repeat:no-repeat}
+.motion-connectors{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
+.motion-enhanced .artwork-tile{-webkit-mask-image:var(--base-mask);mask-image:var(--base-mask);-webkit-mask-size:100% 100%;mask-size:100% 100%;mask-repeat:no-repeat}
+.motion-enhanced .motion-region{visibility:visible;opacity:0;transform:translateY(clamp(8px,1vw,16px));transition:opacity 700ms cubic-bezier(.16,.8,.3,1),transform 700ms cubic-bezier(.16,.8,.3,1)}
+.motion-enhanced .motion-image{transform:translateY(clamp(12px,1.7vw,24px));transition-duration:700ms,700ms}
+.motion-enhanced .motion-caption{z-index:4;transform:none;transition:opacity 360ms ease-out}
+.motion-enhanced .motion-region.is-seen{opacity:1;transform:none}
+.motion-enhanced .motion-control{opacity:0;transform:translateY(14px);transition:opacity 700ms cubic-bezier(.16,.8,.3,1),transform 700ms cubic-bezier(.16,.8,.3,1);pointer-events:none}
+.motion-enhanced .motion-control.is-seen{opacity:1;transform:none;pointer-events:auto}
+.motion-control{z-index:5}
+.motion-enhanced .motion-connectors{display:block}
+.motion-draw-path{stroke-dasharray:1 1;stroke-dashoffset:1}
+.motion-endmark{opacity:0;transition:opacity 120ms ease}
+.motion-endmark.is-drawn{opacity:1}
+@media(prefers-reduced-motion:reduce){.motion-region,.motion-control{transition:none!important;transform:none!important}.motion-enhanced .motion-region,.motion-enhanced .motion-control{opacity:1}.motion-draw-path{stroke-dashoffset:0}.motion-endmark{opacity:1}}
+
+
+/* Match the retained artwork surface beneath concealed layers. */
+.shimmer-scene{background-image:url("assets/shimmer-case/motion/surface.png");background-size:100% 100%;background-repeat:no-repeat}
+
+.motion-frame{display:none;position:absolute;z-index:3;pointer-events:none}.motion-enhanced .motion-frame{display:block;opacity:0;transition:opacity 240ms ease-out}.motion-enhanced .motion-frame.is-seen{opacity:1}@media(prefers-reduced-motion:reduce){.motion-frame{transition:none!important}}
+
+.live-caption{font-family:ShimmerNoto,"Noto Sans SC",sans-serif;font-weight:400;white-space:normal;overflow:visible;word-break:normal;overflow-wrap:break-word}
+.motion-enhanced .live-caption .caption-char{opacity:0}
+.synced-copy{padding:1.319444cqw 1.805556cqw;font:1.25cqw/1.55 ShimmerNoto,sans-serif;color:#edf5e8}
+.synced-copy p{color:#44be4e;margin:0 0 .555556cqw}.synced-copy div+p{margin-top:1.527778cqw}
+.sync-skill{display:flex;gap:.547138cqw;align-items:center;padding:.547138cqw;border-radius:.638333cqw;background:#272d2e;font-family:ShimmerNoto,sans-serif}
+.sync-thumb{position:relative;overflow:hidden;width:2.918056cqw;height:2.918056cqw;flex-shrink:0;border-radius:.455972cqw}
+.sync-thumb img{position:absolute;width:581.36%;height:325.42%;left:-58.76%;top:-193.79%;mask-image:none}
+.sync-skill-copy{display:flex;flex-direction:column;gap:.273542cqw;min-width:0}.sync-skill-copy b{font-size:.638328cqw;font-weight:500;line-height:1.571;color:#f3f5f4}.sync-skill-copy>span{font-size:.547138cqw;line-height:1.5;color:#a0aaa5;white-space:nowrap}
+.sync-skill-action{position:absolute;right:.547138cqw;bottom:.547138cqw;border-radius:4.5595cqw;background:#252a2beb;padding:.22166cqw .55cqw;font-size:.50154cqw;line-height:1.545;color:#f3f5f4}
+.sync-outline{border:.049375cqw solid #55ff64;border-radius:.39493cqw}.sync-leader img{mask-image:none}.sync-white{color:#fff}.flexible-caption{color:#55ff64}
+.motion-enhanced .sync-number.is-seen{display:grid;place-items:center}.sync-number{font:500 .694444cqw/1.041667cqw ShimmerNoto,sans-serif;text-align:center;color:#55ff64;background:#fff3;border:.055556cqw solid #58eb93b8;border-radius:.625cqw;z-index:4}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<meta content="#f8f8fa" name="theme-color"/>
+<meta content="杨博语 Siera 的个人作品集。以产品判断连接设计与实现，以交互实验探索新的可能。" name="description"/>
+<title>杨博语 Siera — 产品与交互设计</title>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+
+<link rel="stylesheet" href="/_fast/88b8285ba77f12d69dd62564.css">
+<link href="styles.css?v=20261130-sheep" rel="stylesheet"/><link href="project.css?v=20260917-radius8" rel="stylesheet"/><link href="studio.css?v=20260919-footerbg1" rel="stylesheet"/><link href="pdf-projects.css?v=20260918-fontv2" rel="stylesheet"/>
+<script defer="" src="script.js?v=20260919-triggerheight1"></script>
+<link href="folder-portfolio/fonts.css" rel="stylesheet"/>
+<link href="home-centered.css?v=20261201-nav" rel="stylesheet"/>
+<script defer="" src="home-centered.js?v=20261201-nav"></script>
+<link rel="stylesheet" href="cursor-photons.css?v=20261129-restored">
+<script src="hero-photons.js?v=20261129-restored" defer></script>
+<link rel="stylesheet" href="cta-glint.css?v=20261130-border2">
+<script src="cta-glint.js?v=20261130-1" defer></script>
+<link rel="stylesheet" href="contact-dialog.css?v=20261130-all">
+<script src="about-contact.js?v=20261130-all" defer></script>
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body class="home-page studio-page">
+<canvas class="hero-photons page-cursor-photons" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><a aria-label="Siera Yang 首页" class="wordmark" href="/"><span aria-hidden="true" class="wordmark-mascot"></span>Siera Yang<span class="wordmark-small">杨博语</span></a><nav aria-label="主导航"><a aria-current="page" href="#work">项目作品</a><a href="/about">关于我</a><a class="nav-contact" href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">联系 ↗</a></nav></header>
+<main id="main">
+<section aria-labelledby="hero-title" class="centered-hero">
+<h1 id="hero-title"><span class="hero-project-name"><img alt="Ata" class="hero-project-logo" height="48.113" src="assets/home-refresh/199a0.svg" width="122.562"/><span class="hero-project-name-text" hidden="">ATA</span></span><span class="hero-project-purpose" lang="zh-CN">跨端 AI 日程工具</span></h1><div aria-label="项目能力" class="hero-project-tags"><span>跨端体验</span><span>AI 协作</span><span>真实交互</span></div>
+<div aria-label="项目按上传时间由新到旧排列，悬浮或聚焦查看介绍" class="project-showcase"><div class="showcase-canvas"><a aria-label="查看 ATA：跨端 AI 日程工具" class="showcase-card is-active" data-hero-description="从自然表达、一句话完成日程规划，探索手机与网页之间的日程协作体验。" data-logo="assets/home-refresh/199a0.svg" data-mask-end="0" data-mask-start="0" data-project="ata" data-project-name="ATA" data-purpose="跨端 AI 日程工具" data-upload-order="8" href="/ata" style="--card-x:197.82227px;--card-y:80.36206px;--angle:-13.09559deg;--layer:6;--image-x:50%;--mask-start:0.00000;--mask-end:0.00000"><span class="recent-project-badge">近期项目</span><img alt="ATA 项目封面" fetchpriority="high" height="480" src="/_fast/3de37f97fefae8493e6bd8ba.webp" srcset="/_fast/3de37f97fefae8493e6bd8ba.webp 240w, /_fast/5969222c259f1e142c593ab8.webp 480w" sizes="(max-width: 680px) 23vw, 250px" width="400"/><span class="showcase-caption">ATA<img src="assets/home-refresh/180bb.svg" width="16" height="16" alt=""/></span></a><a aria-label="查看 Shimmer：企业多模态 AI 创作平台" class="showcase-card" data-mask-end="0.07500000298023224" data-mask-start="0" data-project="shimmer" data-project-name="Shimmer" data-purpose="企业多模态AI创作平台" data-upload-order="7" href="/shimmer" style="--card-x:407.64453px;--card-y:7.98804px;--angle:21.44823deg;--layer:5;--image-x:50%;--mask-start:0.00000;--mask-end:0.07500"><span class="recent-project-badge">近期项目</span><img alt="Shimmer 项目封面" fetchpriority="auto" height="480" src="/_fast/6bc01a6dc286d8ab292a8531.webp" srcset="/_fast/6bc01a6dc286d8ab292a8531.webp 240w, /_fast/9a4ccdbf1c60394c93c4fb51.webp 480w" sizes="(max-width: 680px) 23vw, 250px" width="400"/><span class="showcase-caption">Shimmer<img src="assets/home-refresh/180bb.svg" width="16" height="16" alt=""/></span></a><a aria-label="查看 PicTalkoo：儿童 AI 创作产品" class="showcase-card" data-mask-end="0.20999999359250054" data-mask-start="0.17999999791383736" data-logo="assets/home/pictalkoo-logo.png" data-project="pictalkoo" data-project-name="PicTalkoo" data-purpose="儿童AI创作产品" data-upload-order="1" href="/pictalkoo" style="--card-x:517.64258px;--card-y:25.79980px;--angle:8.30259deg;--layer:4;--image-x:50%;--mask-start:0.18000;--mask-end:0.21000"><img alt="PicTalkoo 项目封面" fetchpriority="auto" height="480" src="/_fast/2a0603eb103f1a578da9fe82.webp" srcset="/_fast/2a0603eb103f1a578da9fe82.webp 240w, /_fast/7c000ad2594f74ef6dc89def.webp 480w" sizes="(max-width: 680px) 23vw, 250px" width="400"/><span class="showcase-caption">PicTalkoo<img src="assets/home-refresh/180bb.svg" width="16" height="16" alt=""/></span></a><a aria-label="查看 营造集：AI 画境重构与建筑探索" class="showcase-card" data-mask-end="0.19349999809265128" data-mask-start="0.16125000268220901" data-project="yingzao" data-project-name="营造集" data-purpose="AI画境重构与建筑探索" data-upload-order="2" href="/yingzao" style="--card-x:661.30859px;--card-y:16.92236px;--angle:19.43794deg;--layer:3;--image-x:50%;--mask-start:0.16125;--mask-end:0.19350"><img alt="营造集 项目封面" fetchpriority="auto" height="480" src="/_fast/e1b792afc25fc93f21ace9fc.webp" srcset="/_fast/e1b792afc25fc93f21ace9fc.webp 240w, /_fast/3a5124d9423bf358dc71270b.webp 480w" sizes="(max-width: 680px) 23vw, 250px" width="400"/><span class="showcase-caption">营造集<img src="assets/home-refresh/180bb.svg" width="16" height="16" alt=""/></span></a><a aria-label="查看 算法·喜好：关于算法偏好的交互实验" class="showcase-card" data-mask-end="0.6299999952316284" data-mask-start="0.3400000035762787" data-project="algorithm" data-project-name="算法·喜好" data-purpose="关于算法偏好的交互实验" data-upload-order="4" href="/algorithm" style="--card-x:755.10938px;--card-y:71.68262px;--angle:17.38486deg;--layer:2;--image-x:50%;--mask-start:0.34000;--mask-end:0.63000"><img alt="算法·喜好 项目封面" fetchpriority="auto" height="480" src="/_fast/f1759249a6a1f8b224c928fb.webp" srcset="/_fast/f1759249a6a1f8b224c928fb.webp 240w, /_fast/13a00e19b4551842fc375eb6.webp 480w" sizes="(max-width: 680px) 23vw, 250px" width="400"/><span class="showcase-caption">算法·喜好<img src="assets/home-refresh/180bb.svg" width="16" height="16" alt=""/></span></a><a aria-label="查看 石海源缘：AR 文旅智能导览" class="showcase-card" data-mask-end="1" data-mask-start="0.6800000071525574" data-project="shihai" data-project-name="石海源缘" data-purpose="AR文旅智能导览" data-upload-order="3" href="/shihai" style="--card-x:906.66602px;--card-y:92.43628px;--angle:32.22221deg;--layer:1;--image-x:50%;--mask-start:0.68000;--mask-end:1.00000"><img alt="石海源缘 项目封面" fetchpriority="auto" height="480" src="/_fast/d677e66523e586978080ebea.webp" srcset="/_fast/d677e66523e586978080ebea.webp 240w, /_fast/6b94954902b8ad6666093b09.webp 480w" sizes="(max-width: 680px) 23vw, 250px" width="400"/><span class="showcase-caption">石海源缘<img src="assets/home-refresh/180bb.svg" width="16" height="16" alt=""/></span></a></div></div>
+<p class="centered-description">从自然表达、一句话完成日程规划，探索手机与网页之间的日程协作体验。</p>
+<button aria-label="查看下一个项目" class="showcase-playback" type="button"><img src="assets/home-refresh/37e12.svg" width="12" height="12" alt=""/><span>下一个项目</span></button>
+<div class="centered-actions">
+<a class="home-pill home-pill-primary" href="#work"><img alt="" height="16" src="assets/home-refresh/ac1bb.svg" width="16"/>项目总集</a>
+<a class="home-pill home-pill-secondary" href="/portfolio-search-entry/"><img src="assets/home-refresh/c2740.svg" width="17.6271" height="17.6271" alt=""/>Ai智能搜索</a>
+</div>
+</section>
+<section aria-labelledby="work-title" class="work-collection container" id="work">
+<div class="collection-heading"><div><h2 id="work-title">复合学科背景，多种能力入口</h2></div><p>从交互系统进入，再看视觉如何落地，最后回到空间与表达。</p></div>
+<div class="portfolio-controls"><div class="portfolio-filters" role="group" aria-label="按能力筛选作品"><button type="button" data-filter="all" aria-pressed="true">全部 10</button><button type="button" data-filter="interaction" aria-pressed="false">交互 / 服务 06</button><button type="button" data-filter="visual" aria-pressed="false">视觉文创 02</button><button type="button" data-filter="drawing" aria-pressed="false">空间设计与手绘 02</button></div></div>
+<div class="home-project-grid"><article class="portfolio-card" data-category="interaction"><a aria-label="查看 ATA 跨端 AI 日程工具" class="portfolio-card-cover" href="/ata"><img alt="ATA 跨端 AI 日程工具，手机端与网页端交互演示" height="900" loading="lazy" src="/_fast/6bb66ff374fe563aea6b7dd5.webp" srcset="/_fast/6bb66ff374fe563aea6b7dd5.webp 440w, /_fast/a71f71e2bf09a8f5a016d4d6.webp 760w, /_fast/c578ec5d494deb7f65690c76.webp 1120w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1440"/></a><div class="portfolio-card-body"><span class="eyebrow">01 ｜ 2026.10-11</span><h4><a href="/ata">ATA · 跨端 AI 日程工具</a></h4><p>从自然表达、AI 整理到草稿核对与执行，探索手机与网页之间的日程协作体验。</p><div class="portfolio-card-meta"><span>跨端体验</span><span>AI 协作</span><span>真实交互</span></div></div></article><article class="portfolio-card" data-category="interaction"><a aria-label="查看 Shimmer 智能平台作品" class="portfolio-card-cover" href="/shimmer"><img alt="Shimmer 智能平台：创作体验与复用设计" height="1195" loading="lazy" src="/_fast/33fdd0c988acc3c43d175d5d.webp" srcset="/_fast/33fdd0c988acc3c43d175d5d.webp 440w, /_fast/36192d3fd3d16c312afea753.webp 760w, /_fast/dd13f079780e760e744dab9c.webp 1120w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1440"/></a><div class="portfolio-card-body"><span class="eyebrow">02 ｜ 2026.9-11</span><h4><a href="/shimmer">Shimmer 智能平台</a></h4><p>To B 围绕企业创作任务，实现Skill、素材与成果复用，呈现设计分析与可操作的首页原型。</p><div class="portfolio-card-meta"><span>企业产品</span><span>AI 创作</span><span>交互原型</span></div></div></article><article class="portfolio-card" data-category="interaction"><a aria-label="查看 PicTalkoo 儿童 AI 产品设计案例" class="portfolio-card-cover" href="/pictalkoo"><img alt="PicTalkoo 原作品封面：品牌标识、家长 App 与黄色儿童创作硬件" height="930" loading="lazy" decoding="async" src="/_fast/b686b2a320d9a9cf312d04ae.webp" srcset="/_fast/b686b2a320d9a9cf312d04ae.webp 440w, /_fast/c2d62874e1cc5f200f33f938.webp 760w, /_fast/bf17e14b7bad90b1d5a227a8.webp 1120w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1938"/></a><div class="portfolio-card-body"><span class="eyebrow">03 ｜2026.6-8</span><h4><a href="/pictalkoo">PicTalkoo</a></h4><p>把儿童的想象，连接到真实的创作。从需求、品牌与交互，到 iOS 前端原型和测试迭代。</p><div class="portfolio-card-meta"><span>产品定义</span><span>交互系统</span><span>测试迭代</span></div></div></article><article class="portfolio-card" data-category="interaction"><a aria-label="查看营造集 AI 画境重构项目" class="portfolio-card-cover" href="/yingzao"><img alt="营造集项目封面，平板与手机展示宋画建筑解析体验" height="623" loading="lazy" src="/_fast/54fcd5d2fb009d948313a069.webp" srcset="/_fast/54fcd5d2fb009d948313a069.webp 440w, /_fast/d89c690db5222c148a6964b3.webp 760w, assets/projects/yingzao/page-01.webp 1100w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1100"/></a><div class="portfolio-card-body"><span class="eyebrow">04 ｜ 2025.2-2025.4</span><h4><a href="/yingzao">营造集</a></h4><p>把古画里的建筑与文化信息，转译成 AI 识图、二维注释和三维探索体验。</p><div class="portfolio-card-meta"><span>AI 识图</span><span>信息架构</span><span>3D 交互</span></div></div></article><article class="portfolio-card" data-category="interaction"><a aria-label="查看石海源缘智能导览项目" class="portfolio-card-cover" href="/shihai"><img alt="石海源缘项目封面，三部手机展示文旅导览体验" height="623" loading="lazy" src="/_fast/56f289cb89a3a30b9a06fe6c.webp" srcset="/_fast/56f289cb89a3a30b9a06fe6c.webp 440w, /_fast/80c50ce1162bcc14ed6c164e.webp 760w, assets/projects/shihai/page-01.webp 1100w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1100"/></a><div class="portfolio-card-body"><span class="eyebrow">05 ｜ 2024.11-2025.1</span><h4><a href="/shihai">石海源缘</a></h4><p>以 AR、GPS 与自适应故事线，把平潭石海的宗祠、古建与海岸变成可行走的叙事。</p><div class="portfolio-card-meta"><span>服务设计</span><span>空间叙事</span><span>移动 UX</span></div></div></article><article class="portfolio-card" data-category="interaction"><a aria-label="查看算法·喜好交互实验案例" class="portfolio-card-cover" href="/algorithm"><img alt="算法·喜好的未来眼镜与赛博人物视觉" height="649" loading="lazy" src="/_fast/a5ee114344cf8b90bbfcf6e7.webp" srcset="/_fast/a5ee114344cf8b90bbfcf6e7.webp 440w, assets/parts/algorithm-portrait.webp 737w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="737"/></a><div class="portfolio-card-body"><span class="eyebrow">06 ｜ 2025.10-2026.11</span><h4><a href="/algorithm">算法·喜好</a></h4><p>把对算法的疑问，做成一次交互实验，在生成、搭建、评估与纠错中检验想法。</p><div class="portfolio-card-meta"><span>AI 原型</span><span>游戏交互</span><span>评估</span></div></div></article><article class="portfolio-card" data-category="visual"><a aria-label="查看骏马无缰马年限定盲盒设计" class="portfolio-card-cover" href="/junma"><img alt="骏马无缰马年限定盲盒设计项目封面与荣誉证书" height="623" loading="lazy" src="/_fast/752834301db4dfb0979c1a59.webp" srcset="/_fast/752834301db4dfb0979c1a59.webp 440w, /_fast/f596e145f5e8c68a547f66d4.webp 760w, /_fast/a7442f37e238001bc5e444f7.webp 1120w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1533"/></a><div class="portfolio-card-body"><span class="eyebrow">07 ｜ 2025.7-2025.10</span><h4><a href="/junma">骏马无缰</a></h4><p>将年俗祝福、传统年画和年轻收藏文化收进一组盲盒、包装与品牌系统。</p><div class="portfolio-card-meta"><span>IP 角色</span><span>包装</span><span>品牌规范</span></div></div></article><article class="portfolio-card" data-category="visual">
+  <a aria-label="查看蕴和礼艺术香插设计" class="portfolio-card-cover" href="/yunhe"><img alt="蕴和礼艺术香插与胡桃木托盘" height="438" loading="lazy" src="/_fast/e9f72a5f8aed29992dc2719c.webp" srcset="/_fast/e9f72a5f8aed29992dc2719c.webp 440w, /_fast/4f405d3f148e6ab964c52de3.webp 760w, assets/yunhe-case/cover.webp 847w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="847"></a>
+  <div class="portfolio-card-body">
+    <span class="eyebrow">08 ｜ 2026</span>
+    <h4><a href="/yunhe">蕴和礼 · 大运河礼遇</a></h4>
+    <p>从通州千荷泻露桥取形，把运河水脉与荷叶纹样融入艺术香插和城市礼盒。</p>
+    <div class="portfolio-card-meta"><span>城市文创</span><span>产品设计</span><span>礼盒包装</span></div>
+  </div>
+</article><article class="portfolio-card" data-category="drawing">
+<a class="portfolio-card-cover" href="/nanyunhe" aria-label="查看沈阳市南运河滨水景观带改造"><img src="/_fast/77fce38036ee36f086c7b079.webp" srcset="/_fast/77fce38036ee36f086c7b079.webp 440w, /_fast/58590a4e12716f3e404a77db.webp 760w, /_fast/d280fe9e218a0c469e746e9a.webp 1120w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="3508" height="2480" alt="沈阳市南运河滨水景观带改造设计展板" loading="lazy" style="object-position:center"></a>
+<div class="portfolio-card-body"><span class="eyebrow">09 / LANDSCAPE DESIGN</span><h4><a href="/nanyunhe">南运河 · 滨水景观带改造</a></h4><p>从场地分析、空间组织到实景渲染，探索沈阳市南运河沿岸的公共空间。</p><div class="portfolio-card-meta"><span>景观设计</span><span>公共空间</span><span>空间渲染</span></div></div></article><article class="portfolio-card" data-category="drawing"><a aria-label="查看手工模块与手绘作品" class="portfolio-card-cover" href="/suxie"><img alt="手工模块与手绘封面，线稿描绘室内手工模型" height="623" loading="lazy" src="/_fast/1cd05dfa3464e4c109e38630.webp" srcset="/_fast/1cd05dfa3464e4c109e38630.webp 440w, /_fast/d488c8504af18004586bf09d.webp 760w, assets/projects/suxie/page-1.webp 1100w" sizes="(max-width: 680px) 86vw, (max-width: 1050px) 46vw, 420px" width="1100"/></a><div class="portfolio-card-body"><span class="eyebrow">10 / DRAWING · HANDMADE</span><h4><a href="/suxie">手工模块与手绘</a></h4><p>把建筑、器物和人在空间中的关系，放慢成手工模型与线性手绘。</p><div class="portfolio-card-meta"><span>空间观察</span><span>结构表达</span><span>建筑速写</span></div></div></article></div>
+</section>
+<div class="container">
+<div class="about-ribbon"><p>用空间思维思考体验设计</p><a class="text-link" href="/about">更多关于我 ↗</a></div>
+</div>
+</main>
+<footer class="site-footer"><div class="footer-top"><div><span class="eyebrow">HAVE SOMETHING IN MIND?</span><h2>一起，把下一个想法做出来。</h2></div><a class="contact-link" href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">2918670981@qq.com ↗</a></div><a aria-label="联系杨博语" class="footer-display" href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">LET'S TALK<span aria-hidden="true">↗</span></a><div class="footer-bottom"><span>© 2026 Siera Yang · 杨博语</span><span>产品 · 交互 · AI</span><a href="#main">回到顶部 ↑</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/>
+<meta content="杨博语 Siera 的交互实验《算法·喜好》，通过商品选择、奖励与抽卡机制，探索推荐算法与消费偏好的关系。" name="description"/>
+<meta content="算法·喜好 — Siera Yang" property="og:title"/><meta content="当推荐参与选择，我们的喜好如何形成？" property="og:description"/>
+<title>算法·喜好 — Siera Yang</title><link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/><link href="styles.css?v=20261130-sheep" rel="stylesheet"/><script defer="" src="script.js?v=20260912-reveal1"></script>
+<link href="project.css?v=20260910-parts4" rel="stylesheet"/>
+<link href="studio.css?v=20260912-quote1" rel="stylesheet"/>
+<link href="prototype-embed.css?v=20261106-fidelity2" rel="stylesheet"/><link href="original-gallery.css?v=20261106-originals2" rel="stylesheet"/>  <link rel="stylesheet" href="project-footer.css?v=20261128-1">
+<link rel="stylesheet" href="contact-dialog.css?v=20261130-all">
+<script src="about-contact.js?v=20261130-all" defer></script>
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body class="story-page algorithm-page studio-page" id="top">
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><a aria-label="Siera Yang 首页" class="wordmark" href="/"><span aria-hidden="true" class="wordmark-mascot"></span>Siera Yang<span class="wordmark-small">杨博语</span></a><nav aria-label="主导航"><a href="/#work">作品</a><a href="/about">关于我</a><a href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">联系 ↗</a></nav></header>
+<main id="main">
+<section aria-labelledby="project-title" class="story-hero container">
+<a class="back-link" href="/#work">← 返回全部作品</a>
+<div class="story-heading"><div><p class="case-kicker">02 / INTERACTIVE EXPERIMENT · 2025.10</p><h1 id="project-title">算法·喜好</h1></div><div class="story-deck"><h2>推荐如何改变选择？<br/>我把问题做成了一次交互实验。</h2><p>以虚拟眼镜和抽卡机制模拟消费选择。我独立推进提示词、素材生成、游戏搭建与部署尝试，再用五个维度检查原型，记录问题并调整方法。</p></div></div>
+<div class="scope-line"><span>MY PRACTICE</span><span>提出假设</span><span>生成与搭建</span><span>五维评估</span><span>定位与纠错</span></div>
+<div aria-label="项目快速概览" class="case-brief">
+<div><span class="eyebrow">问题</span><h3>喜好，如何被塑造？</h3><p>用重复选择、商品迭代与奖励机制，讨论最初的需求如何发生变化。</p></div>
+<div><span class="eyebrow">我的实践</span><h3>把陌生问题推进到原型</h3><p>组织生成条件、筛选素材、搭建流程，并在运行中定位问题。</p></div>
+<div><span class="eyebrow">完成范围</span><h3>可运行的实验与纠错记录</h3><p>已呈现抽卡、阶段反馈与选择回顾；入口引导优化留待下一轮。</p></div>
+</div>
+</section>
+<div aria-label="算法喜好的游戏界面与视觉探索" class="story-stage algo-stage"><div class="stage-inner">
+<div class="algo-stage-title"><span class="eyebrow">A STUDY OF ALGORITHMIC DESIRE</span><p>YOUR CHOICE.<br/><em>OR IS IT?</em></p><small>你选择的，还是为你选择的？<br/>虚拟眼镜 / 偏好迭代 / 抽卡实验</small></div>
+<div class="algo-hero-art"><img alt="佩戴未来眼镜的赛博人物视觉" class="algo-hero-person" fetchpriority="high" height="2048" src="/_fast/dddff881d72e6611383d96f2.webp" width="2048"/><img alt="算法喜好游戏中的三选一眼镜界面" class="algo-hero-screen" fetchpriority="high" height="1618" src="/_fast/80d5a549f77bba085bbe0f81.webp" width="2996"/></div>
+</div></div>
+<div class="project-chapters"><div class="case-nav container"><nav aria-label="项目章节"><a href="#question">01 实验起点</a><a href="#build">02 生成与搭建</a><a href="#experience">03 交互呈现</a><a href="#evaluate">04 评估与纠错</a><a href="#next">05 下一轮</a></nav></div></div>
+<section class="story-section container" id="question">
+<div class="section-intro"><div><span class="eyebrow">01 / QUESTION → MECHANISM</span><h2>从“需要一副眼镜”，<br/>到“还想要下一副”。</h2></div><p>我观察到，抽卡通过不断刷新与稀有奖励延长选择过程。于是用虚拟眼镜搭建一个消费情境：商品随偏好迭代，奖励与限时优惠逐步叠加，让参与者在结束时回看自己做出的选择。</p></div>
+<ol aria-label="实验机制" class="visual-notes">
+<li><span>01</span><div><h3>给出一个简单需求</h3><p>以挑选眼镜进入游戏，为选择建立具体起点。</p></div></li>
+<li><span>02</span><div><h3>让商品随选择变化</h3><p>依据此前偏好更新候选造型，并在机制中逐步加入奖励与限时优惠。</p></div></li>
+<li><span>03</span><div><h3>把选择留到最后回看</h3><p>将各轮选项汇集在结束界面，让最初需求与后续选择出现在同一条轨迹中。</p></div></li>
+</ol>
+<p class="experiment-note">这是原型的实验意图。参与者是否感知到需求的变化，仍需要后续体验验证。</p>
+<ol aria-label="继续阅读项目过程" class="reading-route"><li><a href="#build">生成与搭建 <span aria-hidden="true">↗</span></a></li><li><a href="#experience">界面如何表达机制 <span aria-hidden="true">↗</span></a></li><li><a href="#evaluate">评估发现了什么 <span aria-hidden="true">↗</span></a></li><li><a href="#next">下一轮验证 <span aria-hidden="true">↗</span></a></li></ol>
+</section>
+<section class="story-section container" id="build">
+<div class="section-intro"><div><span class="eyebrow">02 / MECHANISM → PROTOTYPE</span><h2>先定义生成条件，<br/><em>再把素材接进游戏。</em></h2></div><p>商品是一组带机械结构的仿生眼镜；规则是依据偏好迭代商品与奖励；场景设定为未来网络空间。我分别组织这三类提示词，再推进素材、界面与部署。</p></div>
+<ol class="experiment-loop">
+<li><span>01 / FRAME</span><h3>定义生成条件</h3><p>明确商品特征、交互机制与场景氛围，让生成任务有具体边界。</p></li>
+<li><span>02 / GENERATE</span><h3>多轮生成与筛选</h3><p>对比眼镜造型和材质，用参考图与关键词收紧视觉范围。</p></li>
+<li><span>03 / BUILD</span><h3>接入规则与界面</h3><p>把素材放入选择、抽卡、阶段反馈和结束回顾的游戏流程。</p></li>
+<li><span>04 / RUN</span><h3>部署与检查</h3><p>进行桌面与网络部署尝试，在运行过程中发现素材和流程问题。</p></li>
+</ol>
+<div class="glasses-gallery">
+<figure class="plain-figure source-frame"><a aria-label="放大粉色透明材质眼镜生成样本" class="zoomable" href="/_fast/960563754afedea50a4b1b84.webp"><img alt="粉色透明材质眼镜生成样本" height="3072" loading="lazy" src="/_fast/960563754afedea50a4b1b84.webp" width="3072"/></a><figcaption>01 / TRANSLUCENT</figcaption></figure>
+<figure class="plain-figure source-frame"><a aria-label="放大有机曲面眼镜生成样本" class="zoomable" href="/_fast/f15a72ef83385ac351f92df9.webp"><img alt="有机曲面眼镜生成样本" height="3072" loading="lazy" src="/_fast/f15a72ef83385ac351f92df9.webp" width="3072"/></a><figcaption>02 / ORGANIC</figcaption></figure>
+<figure class="plain-figure source-frame"><a aria-label="放大琥珀色眼镜生成样本" class="zoomable" href="/_fast/320c3a3c7f2659f56fd974ad.webp"><img alt="琥珀色眼镜生成样本" height="3072" loading="lazy" src="/_fast/320c3a3c7f2659f56fd974ad.webp" width="3072"/></a><figcaption>03 / AMBER</figcaption></figure>
+<figure class="plain-figure source-frame"><a aria-label="放大冰蓝色几何眼镜生成样本" class="zoomable" href="/_fast/0038b3cf97f9368c0f85af86.webp"><img alt="冰蓝色几何眼镜生成样本" height="3072" loading="lazy" src="/_fast/0038b3cf97f9368c0f85af86.webp" width="3072"/></a><figcaption>04 / GEOMETRIC</figcaption></figure>
+</div>
+<p class="experiment-note">同一类商品的四种生成探索：透明材质、有机曲面、琥珀色与冰蓝几何。通过参考图、颜色和材质关键词限制发散，再人工筛选可用结果。</p>
+</section>
+<section class="story-section algo-dark" id="experience"><div class="container">
+<div class="section-intro"><div><span class="eyebrow">03 / INTERFACE → EXPERIENCE</span><h2>每一张界面，<br/>回答当前这一步。</h2></div><p>原型的核心节奏是“看见选项 → 做出选择 → 等待下一轮 → 回顾结果”。卡片承接选择，进度说明等待，回顾页将各轮结果放回同一视野。</p></div>
+<article class="explain-card">
+<figure class="source-frame plain-figure explain-visual"><a aria-label="放大三选一眼镜抽卡界面" class="zoomable screen-window" href="/_fast/80d5a549f77bba085bbe0f81.webp"><img alt="三张眼镜卡片并列，右侧选项出现品红色高亮边框" height="1618" loading="lazy" src="/_fast/80d5a549f77bba085bbe0f81.webp" width="2996"/></a><figcaption>原型界面 / 商品选择</figcaption></figure>
+<div class="explain-copy"><span class="eyebrow">01 / CHOOSE</span><h3>这一轮，我选哪一副？</h3><p>每轮并列呈现三张眼镜卡片。造型、名称与描述共同构成选择依据；后续候选依据之前的偏好继续变化。</p><ol class="visual-notes"><li><span>01</span><div><h4>并列比较</h4><p>把本轮选项放在同一视野，便于比较造型与设定。</p></div></li><li><span>02</span><div><h4>高亮当前选择</h4><p>品红边框标记当前选项，明确本轮操作落在哪张卡片上。</p></div></li></ol></div>
+</article>
+<article class="explain-card">
+<figure class="source-frame plain-figure explain-visual"><a aria-label="放大结束界面中的偏好轨迹" class="zoomable screen-window" href="/_fast/8f4524c712587eb02bd1947f.webp"><img alt="结束界面上方显示最终评估，下方横向排列此前选择的眼镜" height="1628" loading="lazy" src="/_fast/8f4524c712587eb02bd1947f.webp" width="3016"/></a><figcaption>原型界面 / 结束回顾</figcaption></figure>
+<div class="explain-copy"><span class="eyebrow">02 / LOOK BACK</span><h3>最后留下的，还是最初想要的吗？</h3><p>结束界面把各轮选择逐一排列，在最终评估下方形成一条可回看的轨迹。设计意图是让参与者观察，自己如何从简单需求走向下一次选择。</p><ol class="visual-notes"><li><span>01</span><div><h4>保留选择过程</h4><p>展示此前选中的眼镜，让过程成为结果的一部分。</p></div></li><li><span>02</span><div><h4>给出结束动作</h4><p>通过“佩戴”与“重启”按钮，形成接受结果或重新开始的分支。</p></div></li></ol></div>
+</article>
+<div class="debug-heading"><span class="eyebrow">THE DETAILS</span><h3>让规则、等待与操作，都有回应。</h3><p>弹窗、进度和按钮沿用紫色、青色与品红的视觉语言，分别服务于不同阶段。</p></div>
+<article class="explain-card">
+<figure class="source-frame plain-figure explain-visual"><a aria-label="放大材质与真实性扫描仪弹窗" class="zoomable" href="/_fast/8c3bdac06832bc26b19b352c.webp"><img alt="材质与真实性扫描仪弹窗，底部提供继续操作按钮" height="1614" loading="lazy" src="assets/figma-raw/algorithm-307-938-0.webp" width="1248"/></a><figcaption>规则说明 / 扫描仪弹窗</figcaption></figure>
+<div class="explain-copy"><span class="eyebrow">03 / UNDERSTAND</span><h3>新机制出现时，先解释它。</h3><p>“材质与真实性扫描仪”以自动弹窗介绍机制，将说明放在流程发生处。底部按钮承接阅读后的继续操作。</p></div>
+</article>
+<article class="explain-card">
+<figure class="source-frame plain-figure explain-visual"><a aria-label="放大正在制造原型的阶段进度" class="zoomable" href="assets/figma-raw/algorithm-307-936-0.png"><img alt="制造原型阶段的旋转图形、2/5文字与进度条" height="482" loading="lazy" src="assets/figma-raw/algorithm-307-936-0.webp" width="2000"/></a><figcaption>阶段反馈 / 制造原型 2/5</figcaption></figure>
+<div class="explain-copy"><span class="eyebrow">04 / WAIT</span><h3>等待也需要知道进行到哪。</h3><p>加载图形、阶段文案与进度条共同表达当前进程。界面中的“2/5”提示阶段位置，避免等待只剩一个静止画面。</p></div>
+</article>
+<article class="explain-card">
+<div class="explain-visual button-states"><figure class="plain-figure source-frame"><a aria-label="放大最终评估按钮的默认状态" class="zoomable" href="assets/figma-raw/algorithm-307-941-0.png"><img alt="最终评估的默认按钮样式，重启按钮以描边呈现" height="546" loading="lazy" src="assets/figma-raw/algorithm-307-941-0.webp" width="1050"/></a><figcaption>默认状态</figcaption></figure><figure class="plain-figure source-frame"><a aria-label="放大最终评估按钮的高亮状态" class="zoomable" href="assets/figma-raw/algorithm-307-940-0.png"><img alt="重启按钮变为青色填充的高亮状态" height="528" loading="lazy" src="assets/figma-raw/algorithm-307-940-0.webp" width="1030"/></a><figcaption>交互高亮</figcaption></figure></div>
+<div class="explain-copy"><span class="eyebrow">05 / RESPOND</span><h3>让可操作状态被看见。</h3><p>按钮通过描边与填色区分默认和交互状态。原型还用跳动强化反馈，使“佩戴 / 重启”这两个结束动作有明确回应。</p><div class="interface-palette"><span style="--chip:#5620b2">VIOLET</span><span style="--chip:#09f7fa">CYAN</span><span style="--chip:#f905f2">MAGENTA</span></div></div>
+</article>
+</div></section>
+<section class="story-section container" id="evaluate">
+<div class="section-intro"><div><span class="eyebrow">04 / EVIDENCE → CORRECTION</span><h2>做出来之后，<br/>用五个维度找问题。</h2></div><p>我对本轮原型进行自评：素材的风格统一性较好，但内容容易过度赛博化，入口缺少引导，连续生成也会出现空状态。于是把问题按类型拆开处理。</p></div>
+<div class="evaluation-list">
+<div class="evaluation-row"><span>01</span><h3>指令遵循</h3><p>检查主体、颜色与风格是否符合要求。本轮总体遵循度较高，参考不足时仍会出现不合理造型。</p></div>
+<div class="evaluation-row"><span>02</span><h3>视觉一致性</h3><p>检查同一套卡片是否像同一个产品。本轮素材整体风格较统一。</p></div>
+<div class="evaluation-row"><span>03</span><h3>内容匹配</h3><p>检查内容是否符合用户与故事设定。界面容易过度科技化、赛博化，削弱具体信息。</p></div>
+<div class="evaluation-row"><span>04</span><h3>资产可用性</h3><p>检查素材能否直接进入界面。素材可以使用，但部分界面过于极简，入口只有一个高亮点击点。</p></div>
+<div class="evaluation-row"><span>05</span><h3>迭代稳定性</h3><p>检查重复生成后能否保持可用。运行中出现生成空状态、超时与图片链接失效。</p></div>
+</div>
+<div class="debug-heading"><span class="eyebrow">A WORKING LOG</span><h3>失败之后，改变方法。</h3><p>记录问题、处理方式与完成范围。展开查看具体纠错。</p></div>
+<div class="issue-accordion compact-details">
+<details open=""><summary><span>01 / GENERATION</span>部分造型不合理，系列仍需规范</summary><div class="issue-body"><div><h4>OBSERVATION / 发现</h4><p>同一提示词仍会生成结构不合理的眼镜。整体风格接近，并不代表每张素材都能直接使用。</p></div><div><h4>RESPONSE / 处理</h4><p>增加参考图，限定色彩与材质关键词，并通过人工筛选控制生成结果的范围。</p></div></div></details>
+<details><summary><span>02 / CONTENT</span>界面表达过于抽象</summary><div class="issue-body"><div><h4>OBSERVATION / 发现</h4><p>仅靠文字描述时，模型对界面的层级和布局产生偏差。</p></div><div><h4>RESPONSE / 处理</h4><p>通过参考与草图约束布局、位置和结构，让内容匹配有更明确的视觉依据。</p></div></div></details>
+<details><summary><span>03 / RUNTIME</span>生成超时，图片链接失效</summary><div class="issue-body"><div><h4>OBSERVATION / 发现</h4><p>实时生成耗时长，URL 过期或图片失效会中断抽卡过程。</p></div><div><h4>RESPONSE / 处理</h4><p>采用提前生成与缓存素材的方式，抽卡时优先读取素材库，并记录运行中出现的问题。</p></div></div></details>
+<details><summary><span>04 / NEXT STEP</span>入口仍需进一步引导</summary><div class="issue-body"><div><h4>OBSERVATION / 发现</h4><p>入口仅有一个高亮点击点，缺少清晰的操作引导。</p></div><div><h4>PLANNED / 下一步</h4><p>使用入口草图与更精确的指令优化引导。这项调整因时间限制尚未实施，需要在下一轮原型中验证。</p><span class="status-label">后续计划 · 尚未实施</span></div></div></details>
+</div>
+</section>
+<section class="story-section debug-section" id="next"><div class="container">
+<div class="section-intro"><div><span class="eyebrow">05 / KEEP THE QUESTION OPEN</span><h2>做出来之后，<br/>继续追问是否成立。</h2></div><p>下一轮除了改善入口，还需要检验参与者是否理解游戏流程，以及结束回顾是否帮助他们观察自己的消费选择。原型可运行是起点，实验意图是否被感知仍值得验证。</p></div>
+<div class="takeaway"><span class="eyebrow">WHAT THIS PROJECT SHOWS</span><p>我愿意进入陌生问题，也能把尝试推进到执行、评估和修正，并如实记录仍未解决的部分。</p></div>
+</div></section>
+<section class="next-project container"><p class="section-label">MORE / ABOUT MY PRACTICE</p><a href="/about"><span>设计之外，也在观察。</span><span aria-hidden="true">↗</span></a></section>
+</main>
+<footer class="project-footer" data-project="algorithm">
+    <nav class="project-footer-nav" aria-label="页尾导航">
+      <a class="project-footer-return" href="/#work">← 返回全部作品</a>
+      <span class="project-footer-copyright">© 2026 Siera Yang · 杨博语</span>
+      <a class="project-footer-top" href="#top">回到顶部 ↑</a>
+    </nav>
+  </footer>
+</body>
+</html>

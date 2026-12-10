@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafa">
+  <meta name="description" content="杨博语 Siera，中国传媒大学品牌设计硕士在读，2027 届毕业生。了解我的 AI 产品设计实习、作品和教育背景。">
+  <title>关于我 · 杨博语 Siera</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=20261130-sheep">
+  <link rel="stylesheet" href="studio.css?v=20260919-footerbg1">
+  <link rel="stylesheet" href="pdf-projects.css?v=20260918-fontv2">
+  <link rel="stylesheet" href="folder-portfolio/fonts.css">
+  <link rel="stylesheet" href="home-centered.css?v=20261130-reference-badges-about">
+  <link rel="stylesheet" href="about.css?v=20261130-contact-nav">
+  <link rel="stylesheet" href="cta-glint.css?v=20261130-border">
+  <script src="cta-glint.js?v=20261130-border" defer></script>
+  <script src="script.js?v=20260919-triggerheight1" defer></script>
+  <link rel="stylesheet" href="contact-dialog.css?v=20261130-all">
+  <script src="about-contact.js?v=20261130-all" defer></script>
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body class="about-page studio-page" id="top">
+  <a class="skip-link" href="#main">跳至正文</a>
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="Siera Yang 首页"><span class="wordmark-mascot" aria-hidden="true"></span>Siera Yang<span class="wordmark-small">杨博语</span></a>
+    <nav aria-label="主导航">
+      <a href="/#work">项目作品</a>
+      <a href="/about" aria-current="page">关于我</a>
+      <a class="nav-contact" href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">联系 ↗</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="container about-intro" aria-labelledby="about-title">
+      <div class="about-intro-copy">
+        <h1 id="about-title">杨博语<span class="about-name-latin" lang="en">Siera Yang</span></h1>
+        <p class="about-role">AI 产品与交互设计</p>
+        <p class="about-lead">拥有空间、视觉与交互的跨学科实践与研究背景，具备 B/C 端 AI 效率工具的产品实践经验。兼顾交互体验与视觉审美，从需求分析、用户调研到交互原型与视觉输出，推进产品验证与落地。</p>
+        <p class="about-profile">中国传媒大学品牌设计硕士在读 <span aria-hidden="true">·</span> 2027 届毕业生 <span aria-hidden="true">·</span> 福建</p>
+        <div class="about-actions">
+          <a class="home-pill home-pill-primary" href="/#work">查看作品 <span aria-hidden="true">↗</span></a>
+          <button class="home-pill home-pill-secondary" data-open-contact type="button" aria-haspopup="dialog" aria-controls="contact-dialog">
+            通讯联系
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          </button>
+        </div>
+      </div>
+      <figure class="about-photo">
+        <img src="assets/portrait.webp" width="263" height="340" fetchpriority="high" alt="杨博语的个人照片">
+      </figure>
+    </section>
+
+    <div class="pdf-chapter-bar about-chapter-bar">
+      <nav class="pdf-chapter-nav container" aria-label="简历章节">
+        <a href="#strengths">个人优势</a>
+        <a href="#experience">实习经历</a>
+        <a href="#projects">项目经历</a>
+        <a href="#education">教育背景</a>
+        <a href="#honors">荣誉奖项</a>
+        <a href="#campus">校园经历</a>
+        <a href="#skills">专业技能</a>
+      </nav>
+    </div>
+
+    <div class="container about-content">
+      <section class="about-section" id="strengths" aria-labelledby="strengths-title">
+        <h2 id="strengths-title">个人优势</h2>
+        <div class="about-entries about-strengths">
+          <article class="about-entry"><h3>跨学科背景与研究</h3><p>拥有空间、视觉与交互等学科实践与研究背景，具备 B/C 端 AI 效率工具产品实践经验，擅长从多元视角拆解用户场景、系统整理交互设计规范，参与导师《交互设计基础》书籍编写。</p></article>
+          <article class="about-entry"><h3>交互体验与视觉审美</h3><p>能够平衡产品体验、界面细节与品牌质感，搭建完整产品体验体系。</p></article>
+          <article class="about-entry"><h3>完整 AI 设计全流程</h3><p>可独立完成竞品分析、用户调研、交互原型和视觉规范输出，掌握快速原型验证方法。</p></article>
+          <article class="about-entry"><h3>跨部门协同与逻辑梳理</h3><p>快速理解业务目标与用户诉求，撰写 PRD，推动设计方案落地并迭代优化产品体验。</p></article>
+        </div>
+      </section>
+      <section class="about-section" id="experience" aria-labelledby="experience-title">
+        <h2 id="experience-title">实习经历</h2>
+        <div class="about-entries">
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3>作业帮</h3><p class="about-entry-role">AI 产品实习（B 端产品）</p></div><p class="about-date">2026.09 — 至今</p></header>
+            <p>完成面向 B 端的 AI 生产工具迭代，梳理用户痛点、优化 Prompt 约束并落地产品方案，降低内容生产成本，提升工作效率。</p>
+            <ul>
+              <li><strong>产品方案。</strong>调研用户真实工作流程，完成平台生成功能的优化落地；搭建信息流，梳理报错策略 14 项，优化提示词，设计 AI 生成结果的生成过程交互、失败态与二次编辑流程。</li>
+              <li><strong>PRD、测试与迭代。</strong>承接业务侧真实需求，梳理业务链路，输出业务流程图与原型材料；进行产品内部测验，收集试用反馈，归纳使用痛点，输出迭代任务清单，驱动工具版本持续优化。</li>
+              <li><strong>中台对接。</strong>对接算法开发，同步 AI Infra 逻辑与交互要求，对齐交互边界；完成上线前验收，并提出流程优化建议。</li>
+            </ul>
+          </article>
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3>Pictalk Technology Limited</h3><p class="about-entry-role">AI 产品设计（线上）</p></div><p class="about-date">2026.04 — 2026.08</p></header>
+            <p>负责产品软件的系统与交互设计、品牌定位和开发验收。</p>
+            <ul>
+              <li><strong>品牌与研究。</strong>分析用户画像，输出差异化品牌策略，打造适配海外市场的品牌识别体系。</li>
+              <li><strong>移动端设计。</strong>规划移动端 App 交互逻辑与原型架构，全栈搭建 iOS 交互原型，缩短原型验证迭代周期。</li>
+              <li><strong>开发验收。</strong>进行交互测试，重点把控硬件与 App 联动、AI Agent 响应与跨端体验一致性，推动设计落地。</li>
+            </ul>
+          </article>
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3>中国南方电网北京分公司</h3><p class="about-entry-role">体验设计</p></div><p class="about-date">2026.03 — 2026.06</p></header>
+            <ul>
+              <li>负责电力气象实验室使用平台的用户体验优化设计与实验室品牌形象设计，参与品牌形象建设，负责实验室 Logo 设计及相关视觉延展。</li>
+              <li>参与南方电网北京分公司 B 端平台宣传，结合用户需求与业务场景提升平台交互流程与推文视觉表现，提升宣传力和传播力。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section" id="projects" aria-labelledby="projects-title">
+        <h2 id="projects-title">项目经历</h2>
+        <div class="about-entries">
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3>《交互设计基础》</h3><p class="about-entry-role">“十五五”普通高等教育设计类核心教材 · 化学工业出版社</p></div><p class="about-date">2026.01 — 2026.09</p></header>
+            <ul>
+              <li><strong>学术研究与场景探究。</strong>共同完成章节初稿撰写，系统调研人机交互前沿文献与行业案例，归纳整合 3 大类主流交互场景、20 多种交互样式与界面组件范式，完成 7 组分类梳理，并对比分析与素材归档，形成完整章节研究素材体系。</li>
+              <li><strong>学术文本撰写与结构化表达。</strong>参与文稿润色、内容校对与表达优化，将复杂 AI 交互、界面交互理论转化为标准化、适配本科教学的教材语言与素材。</li>
+              <li><strong>可视化内容落地。</strong>根据教材理论内容，独立设计配套交互动效演示，将抽象交互逻辑、操作流程、组件规则可视化呈现，辅助教材知识点落地，提升理论内容的可读性与教学实用性。</li>
+            </ul>
+          </article>
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3><a class="about-project-link" href="/ata">ATA · PC 端 AI 产品开发 <span aria-hidden="true">↗</span></a></h3><p class="about-entry-role">独立团队开发项目</p></div><p class="about-date">开发中</p></header>
+            <p>针对打工人日程繁复琐碎、新任务加入后需要反复调整且无法自动整体调整的痛点，洞察“随时看见工作日程与当日安排”的需求，并识别传统产品“体验断点、缺乏桌面端关键场景触达”的问题。</p>
+            <ul><li><strong>产品定位。</strong>面向长期使用电脑的人群，打造可以即时看到、输入、调整日程安排的桌面 todo 日程类轻量化 AI 产品。</li>
+              <li><strong>交互优势。</strong>设计多生态体验机制与多任务语言 Agent，通过“一句话”让 AI 安排日程，形成手机与电脑桌面的体验闭环；支持 AI 植入打破传统日程表的输入模式，提供快捷显示、极简调取交互及对话式日程添加与自动调整。</li></ul>
+          </article>
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3><a class="about-project-link" href="/junma">骏马无缰 <span aria-hidden="true">↗</span></a></h3><p class="about-entry-role">中央广播电视总台马年文创</p></div></header>
+            <p>作为团队队长，参与 2026 年中央广播电视总台马年文创设计征集。作品最终获赛事甄选作品（最高奖项），版权由中央广播电视总台购买，验证了设计方案从文化创意到商业应用的落地价值。</p>
+          </article>
+          <article class="about-entry">
+            <header class="about-entry-head"><div><h3><a class="about-project-link" href="/shihai">石海源缘 <span aria-hidden="true">↗</span></a></h3><p class="about-entry-role">乡村文旅 · 沉浸式导览</p></div><p class="about-date">2026.08 — 2026.09</p></header>
+            <p>聚焦旅游业快速发展、游客对文化情感体验需求增长与传统景区文化信息难以被主动理解之间的矛盾，探索地域文化、空间场景与数字交互的结合，构建可进入、可探索、可回看的沉浸式导览体验。</p>
+            <ul><li>基于当地文化与游线梳理空间节点，建立“地点—角色—故事”的叙事框架。</li><li>融合 AR 识别、GPS/GIS 定位、语音介入与角色叙事，设计移动端交互链路。</li><li>通过服务蓝图、用户旅程与信息架构，将分散的历史信息转化为可理解、可参与、可回看的文化导览系统。</li></ul><p>作品获 2024 年亚洲设计学年奖银奖。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section" id="education" aria-labelledby="education-title">
+        <h2 id="education-title">教育背景</h2>
+        <div class="about-education">
+          <article class="about-education-card">
+            <p class="about-date">2025.09 — 至今</p>
+            <h3>中国传媒大学</h3>
+            <p class="about-entry-role">品牌设计 · 硕士在读</p>
+            <p class="about-score"><strong>4.0</strong><span> / 4.0 GPA</span></p>
+            <p>专业排名前 5% <span aria-hidden="true">·</span> 2027 届毕业</p>
+          </article>
+          <article class="about-education-card">
+            <p class="about-date">2020.09 — 2024.07</p>
+            <h3>西安美术学院</h3>
+            <p class="about-entry-role">建筑设计 · 本科</p>
+            <p class="about-score"><strong>3.92</strong><span> / 4.0 GPA</span></p>
+            <p>专业排名前 5%</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section" id="honors" aria-labelledby="honors-title">
+        <h2 id="honors-title">荣誉奖项</h2>
+        <ul class="about-honors">
+          <li><span>“北京·通州礼物”征集优秀作品</span><span class="about-date">2026.05</span></li>
+          <li><span>中央电视台“丙午马年大春晚季”文创设计甄选作品</span><span class="about-date">2025.12</span></li>
+          <li><span>《石海源缘》获亚洲设计学年奖银奖</span><span class="about-date">2024.10</span></li>
+          <li><span>担任大学生创新创业训练计划团队负责人，获国家级立项</span><span class="about-date">2022 — 2024</span></li>
+          <li><span>养老社区规划项目获米兰设计周陕西赛区三等奖</span><span class="about-date">2022.04</span></li>
+          <li><span>校园先进个人</span><span class="about-date">2024</span></li>
+          <li><span>院级一等奖学金连续两年、三等奖学金连续三年</span></li>
+          <li><span>校级“三好学生”连续三年，多次获校级、区级优秀志愿者称号</span></li>
+        </ul>
+      </section>
+
+      <section class="about-section" id="campus" aria-labelledby="campus-title">
+        <h2 id="campus-title">校园经历</h2>
+        <div class="about-entries">
+          <article class="about-entry">
+            <h3>研究生阶段</h3>
+            <ul>
+              <li>2026—2027 年担任生活委员及中国传媒大学广告与品牌研究生学生会组织部成员。</li>
+              <li>2026 年参与校园基础设施设计及白杨大集宣传空间提升设计；策划组织中传学子于 2026 年 4 月前往朝阳公园开展春日踏青学习活动。</li>
+              <li>2025 年 10 月担任中传信息通信学院宣传墙更新设计主设计师。</li>
+            </ul>
+          </article>
+          <article class="about-entry">
+            <h3>本科阶段</h3>
+            <ul>
+              <li>2021—2023 年担任西安美术学院青年志愿者协会活动部负责人，组织并参加 10 余次校级或区级志愿服务，获评优秀部长。</li>
+              <li>2020—2021 年担任学生会学习部部员，获评优秀部员。</li>
+              <li>参与山西永济竹林村微更新设计、榆林长城文化公园建设与长城文化保护传承弘扬研究，以及智能制造时代洛阳开远智能工厂与科技园区景观概念性方案设计（一期）。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section" id="skills" aria-labelledby="skills-title">
+        <h2 id="skills-title">专业技能</h2>
+        <div class="about-entries">
+          <article class="about-entry">
+            <h3>产品与设计</h3>
+            <ul>
+              <li>竞品分析、用户调研与需求分析、PRD、项目统筹与落地。</li>
+              <li>B/C 端 AI 产品交互设计、智能 Agent 搭建、交互原型与快速验证、视觉规范。</li>
+              <li>品牌文创设计、三维空间建模，兼顾产品体验、界面细节与品牌呈现。</li>
+            </ul>
+          </article>
+          <article class="about-entry">
+            <h3>工具与证书</h3>
+            <p>Claude、Codex、即梦、Adobe Illustrator、Photoshop、After Effects；AI 生图与视频生成工具、三维建模软件。</p>
+            <p>高中美术教师资格证、英语 CET-6、普通话二乙。</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-top">
+      <div><h2>一起，把下一个想法做出来。</h2></div>
+      <div class="about-contact-links">
+        <a class="contact-link" href="mailto:2918670981@qq.com" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">2918670981@qq.com ↗</a>
+        <a class="contact-link" href="tel:+8613599876069" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">135 9987 6069（微信同号）</a>
+      </div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Siera Yang · 杨博语</span><span>产品 · 交互 · AI</span><a href="#top">回到顶部 ↑</a></div>
+  </footer>
+</body>
+</html>

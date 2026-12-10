@@ -1,0 +1,108 @@
+.contact-dialog {
+  --contact-ink: #1c1c1e;
+  --contact-muted: #5b5b60;
+  box-sizing: border-box;
+  width: min(390px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 20px;
+  border: 0;
+  border-radius: 16px;
+  background: #f8fafa;
+  color: var(--contact-ink);
+  font: 400 14px/1.65 Inter, 'Noto Sans SC', 'PingFang SC', sans-serif;
+  box-shadow: 0 20px 65px rgb(29 40 43 / .18);
+  overscroll-behavior: contain;
+}
+.contact-dialog::backdrop { background: rgb(28 31 34 / .38); }
+.contact-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.contact-dialog-header h2 { margin: 0; font: 500 24px/1.4 'Source Han Sans CN', 'Noto Sans SC', 'PingFang SC', sans-serif; }
+.contact-dialog p { margin: 0; }
+.contact-dialog a { color: inherit; }
+.contact-dialog svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contact-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e9eded;
+  color: var(--contact-ink);
+  cursor: pointer;
+}
+.contact-icon-button:hover { background: #dce4e4; }
+.contact-option {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 18px 1fr 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: none;
+}
+.contact-option::-webkit-details-marker { display: none; }
+.contact-option:hover, .contact-method[open] > .contact-option { background: #e9eeee; }
+.contact-dialog .contact-option:focus-visible { outline: 2px solid #347c68; outline-offset: -2px; }
+.contact-method { border-top: 1px solid #dfe5e5; }
+.contact-option-indicator { color: var(--contact-muted); }
+.contact-method[open] .contact-option-indicator { transform: rotate(180deg); }
+.contact-wechat { padding: 14px 0; text-align: center; }
+.contact-dialog .contact-wechat p { margin-top: 8px; color: var(--contact-muted); font-size: 13px; }
+.contact-qr-frame {
+  position: relative;
+  width: min(212px, 100%);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  background: white;
+}
+/* Center the QR region from the supplied 958 × 1415 contact card, including its quiet zone. */
+.contact-qr-frame img { position: absolute; width: 128%; max-width: none; left: -14%; top: -51.3%; }
+.contact-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 4px 8px 4px 12px;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.contact-dialog .contact-copy-status { min-height: 20px; margin: 4px 0 0 12px; color: var(--contact-muted); font-size: 12px; }
+
+.contact-mail-fallback { padding: 8px 10px 10px; }
+.contact-mail-fallback > p:first-child { color: var(--contact-muted); font-size: 13px; }
+.contact-mail-fallback .contact-value { font-size: 14px; overflow-wrap: anywhere; }
+.contact-value .contact-icon-button { flex-shrink: 0; }
+.contact-mail-alternatives { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.contact-mail-alternatives a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contact-dialog .contact-mail-fallback .contact-copy-status { min-height: 0; margin: 0; }

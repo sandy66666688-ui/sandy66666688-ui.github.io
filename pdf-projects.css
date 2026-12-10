@@ -1,0 +1,273 @@
+/* PDF-derived project stories. The source pages stay intact; this layer gives them a shared reading rhythm. */
+.pdf-project-page {
+  --pdf-paper: #f4f1e9;
+  --pdf-ink: #232421;
+  --pdf-muted: #6c6d65;
+  --pdf-line: #d9d7cf;
+  --pdf-accent: #b86636;
+  --pdf-soft: #e9e5da;
+  background: var(--pdf-paper);
+  color: var(--pdf-ink);
+}
+.pdf-project-page .site-header { background: #111110; color: #f7f5ef; border-color: #33322e; }
+.pdf-project-page .site-header .nav-contact { background: #f7f5ef; color: #21211f; }
+.pdf-project-page .site-header .mark-dot { background: var(--pdf-accent); }
+.pdf-project-main { overflow: clip; }
+.pdf-hero { padding-block: 28px 66px; }
+.pdf-hero .back-link { color: var(--pdf-muted); }
+.pdf-hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(35px, 7vw, 110px); align-items: end; margin-top: 34px; }
+.pdf-kicker { font: 11px/1.6 var(--mono); color: var(--pdf-accent); letter-spacing: .06em; }
+.pdf-hero h1 { margin-top: 20px; max-width: 620px; font-size: clamp(46px, 7.2vw, 94px); font-weight: 500; line-height: 1.08; letter-spacing: -.055em; text-wrap: balance; }
+.pdf-hero h1 em { display: block; color: var(--pdf-accent); font-size: .34em; font-style: normal; font-family: var(--mono); letter-spacing: .01em; line-height: 1.6; margin-top: 22px; }
+.pdf-lead { margin-top: 25px; max-width: 510px; color: var(--pdf-muted); font-size: 16px; line-height: 1.9; }
+.pdf-hero-art { margin: 0; overflow: hidden; border: 1px solid var(--pdf-line); background: var(--pdf-soft); box-shadow: 0 25px 70px rgb(35 36 33 / .11); }
+.pdf-hero-art a { display: block; }
+.pdf-hero-art img { width: 100%; transition: transform 600ms var(--ease); }
+.pdf-hero-art a:hover img { transform: scale(1.025); }
+.pdf-hero-art figcaption { display: flex; justify-content: space-between; gap: 18px; padding: 12px 15px; color: var(--pdf-muted); font: 11px/1.6 var(--mono); }
+.pdf-hero-art figcaption a { color: var(--pdf-accent); text-decoration: underline; text-underline-offset: 3px; }
+.pdf-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-block: 1px solid var(--pdf-line); margin-top: 52px; }
+.pdf-meta > div { min-height: 95px; padding: 17px 22px; border-right: 1px solid var(--pdf-line); }
+.pdf-meta > div:first-child { padding-left: 0; }
+.pdf-meta > div:last-child { border-right: 0; padding-right: 0; }
+.pdf-meta dt { color: var(--pdf-accent); font: 10px/1.6 var(--mono); }
+.pdf-meta dd { margin-top: 7px; color: var(--pdf-muted); font-size: 13px; line-height: 1.7; }
+.pdf-chapter-bar { position: sticky; top: 75px; z-index: 12; background: color-mix(in srgb, var(--pdf-paper) 93%, transparent); border-block: 1px solid var(--pdf-line); backdrop-filter: blur(15px); }
+.pdf-chapter-nav { display: flex; justify-content: space-between; gap: 14px; overflow-x: auto; }
+.pdf-chapter-nav a { position: relative; min-height: 55px; display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; color: var(--pdf-muted); font-size: 12px; white-space: nowrap; transition: color 200ms; }
+.pdf-chapter-nav a::before { content: attr(data-index); color: var(--pdf-accent); font: 10px/1 var(--mono); }
+.pdf-chapter-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--pdf-accent); transform: scaleX(0); transform-origin: left; transition: transform 280ms var(--ease); }
+.pdf-chapter-nav a:hover, .pdf-chapter-nav a[aria-current="location"] { color: var(--pdf-ink); }
+.pdf-chapter-nav a[aria-current="location"]::after { transform: scaleX(1); }
+.pdf-story-section { padding-block: clamp(58px, 8vw, 108px); scroll-margin-top: 135px; }
+.pdf-story-section + .pdf-story-section { border-top: 1px solid var(--pdf-line); }
+.pdf-section-head { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 45px; align-items: end; margin-bottom: 34px; }
+.pdf-section-head .eyebrow { color: var(--pdf-accent); font-size: 10px; }
+.pdf-section-head h2 { margin-top: 14px; max-width: 620px; font-size: clamp(30px, 4vw, 55px); font-weight: 500; line-height: 1.2; letter-spacing: -.055em; text-wrap: balance; }
+.pdf-section-head p { max-width: 510px; color: var(--pdf-muted); font-size: 14px; line-height: 1.9; }
+.pdf-insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 35px; }
+.pdf-insight { min-height: 178px; padding: 24px; background: color-mix(in srgb, var(--pdf-soft) 80%, white); border: 1px solid var(--pdf-line); }
+.pdf-insight .eyebrow { color: var(--pdf-accent); font-size: 10px; }
+.pdf-insight h3 { margin-top: 22px; font-size: 18px; font-weight: 500; line-height: 1.45; }
+.pdf-insight p { margin-top: 9px; color: var(--pdf-muted); font-size: 13px; line-height: 1.8; }
+.pdf-route { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 34px; border-block: 1px solid var(--pdf-line); }
+.pdf-route > div { padding: 17px 18px; border-right: 1px solid var(--pdf-line); }
+.pdf-route > div:first-child { padding-left: 0; }
+.pdf-route > div:last-child { border-right: 0; }
+.pdf-route span { display: block; color: var(--pdf-accent); font: 10px/1.6 var(--mono); }
+.pdf-route strong { display: block; margin-top: 9px; font-size: 14px; font-weight: 500; }
+.pdf-route small { display: block; margin-top: 5px; color: var(--pdf-muted); font-size: 11px; line-height: 1.6; }
+
+.pdf-journey { display: flex; gap: 22px; margin-top: 32px; padding-bottom: 10px; overflow-x: auto; scroll-snap-type: x proximity; }
+.journey-stop { position: relative; flex: 0 0 208px; scroll-snap-align: start; padding: 18px 18px 20px; border-top: 3px solid var(--pdf-accent); background: var(--pdf-soft); }
+.journey-stop:not(:last-child)::after { content: "→"; position: absolute; top: 16px; right: -20px; color: var(--pdf-line); font-size: 14px; }
+.journey-stop .stop-index { display: block; color: var(--pdf-accent); font: 10px/1.6 var(--mono); }
+.journey-stop h4 { margin-top: 8px; font-size: 15px; font-weight: 500; }
+.journey-stop dl { margin: 14px 0 0; display: grid; gap: 9px; }
+.journey-stop dl div { display: grid; gap: 2px; }
+.journey-stop dt { color: var(--pdf-muted); font: 10px/1.4 var(--mono); letter-spacing: .03em; }
+.journey-stop dd { margin: 0; color: var(--pdf-ink); font-size: 12.5px; line-height: 1.6; }
+.pdf-page-list { display: grid; gap: 18px; }
+.pdf-page-card { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(245px, .55fr); gap: 0; overflow: hidden; background: color-mix(in srgb, var(--pdf-soft) 76%, white); border: 1px solid var(--pdf-line); }
+.pdf-page-card:nth-child(even) { grid-template-columns: minmax(245px, .55fr) minmax(0, 1.45fr); }
+.pdf-page-card:nth-child(even) .pdf-page-visual { order: 2; }
+.pdf-page-card:nth-child(even) .pdf-page-note { order: 1; }
+.pdf-page-visual { min-width: 0; background: #fff; }
+.pdf-page-visual a { display: block; cursor: zoom-in; }
+.pdf-page-visual img { width: 100%; transition: transform 500ms var(--ease); }
+.pdf-page-visual a:hover img { transform: scale(1.02); }
+.pdf-page-note { display: flex; flex-direction: column; justify-content: center; padding: clamp(23px, 3vw, 43px); }
+.pdf-page-number { color: var(--pdf-accent); font: 11px/1.6 var(--mono); }
+.pdf-page-note h3 { margin-top: 18px; font-size: clamp(20px, 2.3vw, 29px); font-weight: 500; line-height: 1.35; letter-spacing: -.035em; }
+.pdf-page-note p { margin-top: 14px; color: var(--pdf-muted); font-size: 13px; line-height: 1.9; }
+.pdf-page-note ul { display: grid; gap: 7px; margin: 17px 0 0; padding: 17px 0 0 17px; border-top: 1px solid var(--pdf-line); color: var(--pdf-muted); font-size: 12px; line-height: 1.75; }
+.pdf-page-note li::marker { color: var(--pdf-accent); }
+.pdf-page-caption { padding: 10px 15px 13px; color: var(--pdf-muted); font-size: 11px; line-height: 1.6; }
+.pdf-system-band { margin-top: 38px; padding: 25px; background: var(--pdf-ink); color: var(--pdf-paper); }
+.pdf-system-band .eyebrow { color: var(--pdf-accent); }
+.pdf-system-band p { margin-top: 12px; max-width: 720px; color: color-mix(in srgb, var(--pdf-paper) 75%, transparent); font-size: 14px; line-height: 1.9; }
+.pdf-system-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.pdf-system-tags span { padding: 8px 12px; border: 1px solid rgb(255 255 255 / .27); color: var(--pdf-paper); font-size: 11px; }
+.pdf-takeaway { display: grid; grid-template-columns: .55fr 1.45fr; gap: 45px; align-items: start; padding-block: 35px 95px; border-top: 1px solid var(--pdf-line); }
+.pdf-takeaway .eyebrow { color: var(--pdf-accent); }
+.pdf-takeaway h2 { font-size: clamp(26px, 3vw, 42px); font-weight: 500; line-height: 1.3; letter-spacing: -.045em; }
+.pdf-takeaway p { max-width: 690px; color: var(--pdf-muted); font-size: 15px; line-height: 2; }
+.pdf-takeaway p + p { margin-top: 15px; }
+.pdf-next { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding-block: 30px 70px; border-top: 1px solid var(--pdf-line); }
+.pdf-next a { min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; padding: 22px; background: var(--pdf-soft); border: 1px solid var(--pdf-line); transition: transform 250ms var(--ease), background 250ms; }
+.pdf-next a:hover { background: #fff; transform: translateY(-3px); }
+.pdf-next .eyebrow { color: var(--pdf-accent); }
+.pdf-next strong { font-size: 20px; font-weight: 500; }
+.pdf-next span:last-child { align-self: end; color: var(--pdf-accent); font-size: 22px; }
+
+/* Editorial building blocks for content that used to be one flat slide image.
+   Each component below breaks a composite export into single-subject pieces
+   so the page reads like a case study, not a deck. */
+.pdf-spotlight { margin-top: 40px; border: 1px solid var(--pdf-line); background: #fff; }
+.pdf-spotlight img { display: block; width: 100%; }
+.pdf-spotlight figcaption { display: flex; justify-content: space-between; gap: 18px; padding: 14px 20px; background: var(--pdf-ink); color: var(--pdf-paper); font: 11px/1.6 var(--mono); }
+.pdf-spotlight figcaption span:last-child { color: color-mix(in srgb, var(--pdf-paper) 62%, transparent); text-align: right; }
+
+.pdf-gallery { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 12px; margin-top: 34px; }
+.pdf-gallery figure { margin: 0; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--pdf-line); overflow: hidden; }
+.pdf-gallery a { display: block; overflow: hidden; cursor: zoom-in; }
+.pdf-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 500ms var(--ease); aspect-ratio: 6 / 5; }
+.pdf-gallery a:hover img { transform: scale(1.04); }
+.pdf-gallery figcaption { padding: 12px 15px 15px; border-top: 1px solid var(--pdf-line); color: var(--pdf-muted); font-size: 12px; line-height: 1.65; }
+.pdf-gallery figcaption strong { display: block; margin-bottom: 3px; color: var(--pdf-ink); font-size: 13px; font-weight: 500; }
+
+.pdf-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 34px; align-items: start; }
+.pdf-duo figure { margin: 0; background: #fff; border: 1px solid var(--pdf-line); }
+.pdf-duo a { display: block; overflow: hidden; cursor: zoom-in; }
+.pdf-duo img { width: 100%; display: block; transition: transform 500ms var(--ease); }
+.pdf-duo a:hover img { transform: scale(1.03); }
+.pdf-duo figcaption { padding: 14px 17px 18px; }
+.pdf-duo figcaption span { display: block; color: var(--pdf-accent); font: 10px/1.6 var(--mono); }
+.pdf-duo figcaption strong { display: block; margin-top: 7px; font-size: 15px; font-weight: 500; }
+.pdf-duo figcaption p { margin-top: 7px; color: var(--pdf-muted); font-size: 12.5px; line-height: 1.75; }
+
+.pdf-quote { margin-top: 40px; padding-block: clamp(32px, 5vw, 58px); border-block: 1px solid var(--pdf-line); }
+.pdf-quote blockquote { margin: 0; max-width: 790px; font-size: clamp(22px, 3.1vw, 35px); font-weight: 500; line-height: 1.5; letter-spacing: -.03em; text-wrap: balance; }
+.pdf-quote cite { display: block; margin-top: 18px; color: var(--pdf-muted); font: 11px/1.6 var(--mono); font-style: normal; }
+
+.pdf-aside { max-width: 650px; margin-top: 32px; color: var(--pdf-muted); font-size: 15px; line-height: 2; }
+.pdf-aside strong { color: var(--pdf-ink); font-weight: 500; }
+.pdf-aside + .pdf-aside { margin-top: 16px; }
+
+.pdf-tagcloud { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 28px; }
+.pdf-tagcloud span { padding: 9px 16px; border: 1px solid var(--pdf-line); border-radius: 100px; color: var(--pdf-muted); font-size: 12px; }
+.pdf-tagcloud span.is-accent { background: var(--pdf-accent); border-color: var(--pdf-accent); color: #fff; font-weight: 500; }
+
+.pdf-palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 34px; }
+.pdf-palette .swatch { border: 1px solid var(--pdf-line); background: #fff; }
+.pdf-palette .swatch-color { height: 90px; }
+.pdf-palette .swatch-info { padding: 13px 15px 16px; }
+.pdf-palette .swatch-info b { display: block; font-size: 13.5px; font-weight: 500; }
+.pdf-palette .swatch-info code { display: block; margin-top: 5px; color: var(--pdf-accent); font: 11px/1.6 var(--mono); }
+.pdf-palette .swatch-info p { margin-top: 7px; color: var(--pdf-muted); font-size: 11.5px; line-height: 1.65; }
+
+.pdf-bars { margin-top: 36px; border-top: 1px solid var(--pdf-line); }
+.pdf-bars-legend { display: flex; gap: 20px; padding-top: 16px; }
+.pdf-bars-legend span { display: flex; align-items: center; gap: 8px; color: var(--pdf-muted); font: 11px/1.6 var(--mono); }
+.pdf-bars-legend span::before { content: ""; width: 10px; height: 10px; background: var(--pdf-accent); }
+.pdf-bars-legend span.is-alt::before { background: var(--pdf-ink); }
+.pdf-bar-row { display: grid; grid-template-columns: minmax(140px, 260px) 1fr; gap: 20px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--pdf-line); }
+.pdf-bar-row .label { font-size: 13px; color: var(--pdf-ink); }
+.pdf-bar-tracks { display: grid; gap: 6px; }
+.pdf-bar-track { display: flex; align-items: center; gap: 10px; }
+.pdf-bar-track i { flex: 1; position: relative; height: 8px; background: var(--pdf-soft); overflow: hidden; font-style: normal; }
+.pdf-bar-track i::after { content: ""; position: absolute; inset-block: 0; left: 0; width: var(--w, 0%); background: var(--pdf-accent); }
+.pdf-bar-track.is-alt i::after { background: var(--pdf-ink); }
+.pdf-bar-track b { width: 36px; text-align: right; color: var(--pdf-muted); font: 11px/1.6 var(--mono); font-weight: 400; }
+
+.pdf-table { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 12.5px; }
+.pdf-table th, .pdf-table td { padding: 11px 14px; border-bottom: 1px solid var(--pdf-line); text-align: left; color: var(--pdf-muted); white-space: nowrap; }
+.pdf-table th { color: var(--pdf-ink); font-weight: 500; font-size: 11px; letter-spacing: .02em; }
+.pdf-table th:first-child, .pdf-table td:first-child { padding-left: 0; color: var(--pdf-ink); }
+.pdf-table-wrap { overflow-x: auto; margin-top: 16px; }
+
+/* Scroll-reveal: progressive enhancement only. html.js is set by a synchronous
+   inline script in <head>, so content never hides without JS or before paint. */
+html.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s cubic-bezier(.16,.8,.3,1), transform .7s cubic-bezier(.16,.8,.3,1); }
+html.js .reveal.is-in { opacity: 1; transform: none; }
+html.js .reveal-stagger > * { opacity: 0; transform: translateY(22px); transition: opacity .6s cubic-bezier(.16,.8,.3,1), transform .6s cubic-bezier(.16,.8,.3,1); }
+html.js .reveal-stagger.is-in > * { opacity: 1; transform: none; }
+html.js .reveal-stagger.is-in > *:nth-child(1) { transition-delay: 0ms; }
+html.js .reveal-stagger.is-in > *:nth-child(2) { transition-delay: 90ms; }
+html.js .reveal-stagger.is-in > *:nth-child(3) { transition-delay: 180ms; }
+html.js .reveal-stagger.is-in > *:nth-child(4) { transition-delay: 270ms; }
+html.js .reveal-stagger.is-in > *:nth-child(5) { transition-delay: 360ms; }
+html.js .reveal-stagger.is-in > *:nth-child(6) { transition-delay: 450ms; }
+html.js .reveal-stagger.is-in > *:nth-child(7) { transition-delay: 540ms; }
+html.js .reveal-stagger.is-in > *:nth-child(8) { transition-delay: 630ms; }
+
+/* Project-specific atmospheres. */
+.yingzao-page { --pdf-paper: #f2ede2; --pdf-ink: #32291f; --pdf-muted: #766d60; --pdf-line: #d6cbb8; --pdf-accent: #a26f43; --pdf-soft: #e9dfcf; }
+.yingzao-page .pdf-system-band { background: #4b3a2b; }
+.shihai-page { --pdf-paper: #e9efec; --pdf-ink: #143d3e; --pdf-muted: #5f7772; --pdf-line: #bfd0ca; --pdf-accent: #d5532c; --pdf-soft: #d7e4df; }
+.shihai-page .pdf-system-band { background: #123637; }
+.junma-page { --pdf-paper: #fff5df; --pdf-ink: #2c211a; --pdf-muted: #76685a; --pdf-line: #e4ccb0; --pdf-accent: #e65825; --pdf-soft: #fae5c0; }
+.junma-page .pdf-system-band { background: #a83f26; }
+.suxie-page { --pdf-paper: #efeee4; --pdf-ink: #3d4033; --pdf-muted: #707263; --pdf-line: #d2d2c2; --pdf-accent: #747b5d; --pdf-soft: #e4e4d7; }
+.suxie-page .pdf-system-band { background: #3d4033; }
+
+/* Homepage grouping and filter controls. */
+.portfolio-controls { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 20px 0 27px; border-top: 1px solid #ded6df; }
+.portfolio-filter-label { color: #4b464c; font: 10px/1.6 var(--mono); }
+.portfolio-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.portfolio-filters button { min-height: 44px; padding: 8px 15px; color: #918096; background: transparent; border: 1px solid #ddd6df; border-radius: 100px; font-size: 12px; font-family: var(--mono); transition: color 180ms, background 180ms, border-color 180ms, transform 180ms; }
+.portfolio-filters button:hover { transform: translateY(-2px); color: #2a222a; border-color: #2a222a; }
+.portfolio-filters button[aria-pressed="true"] { color: #fff; background: #2a222a; border-color: #2a222a; }
+.portfolio-group + .portfolio-group { margin-top: 62px; }
+.portfolio-group-heading { display: flex; justify-content: space-between; align-items: end; gap: 25px; padding-bottom: 18px; }
+.portfolio-group-heading .eyebrow { color: #868387; font-size: 10px; letter-spacing: .02em; }
+.portfolio-group-heading h3 { margin-top: 9px; font-size: 40px; font-weight: 400; color: #2a222a; max-width: 560px; }
+.portfolio-group-heading p { max-width: 280px; color: #79747a; font-size: 12.5px; line-height: 1.75; font-family: 'Noto Serif SC', serif; font-weight: 300; }
+.portfolio-group[data-group="visual"] .portfolio-group-heading { border-bottom: 0; align-items: end; }
+.portfolio-group[data-group="visual"] .portfolio-group-heading p { font-weight: 200; font-size: 13px; }
+.portfolio-group[data-group="drawing"] .portfolio-group-heading { border-bottom: 0; }
+.portfolio-group-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px; margin-top: 12px; }
+.portfolio-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #fff; border: 1px solid #ded6df; border-radius: 8px; box-shadow: 0 24px 60px rgb(36 59 61 / .07); }
+.portfolio-card-cover { display: block; position: relative; overflow: hidden; aspect-ratio: 634 / 300; background: #e9e9e2; }
+.portfolio-card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
+.portfolio-card:hover .portfolio-card-cover img { transform: scale(1.025); }
+.portfolio-card-cover::after { content: "查看项目 ↗"; position: absolute; right: 13px; bottom: 13px; padding: 8px 12px; color: #fff; background: rgb(25 36 38 / .9); border-radius: 4px; font-size: 11px; }
+.portfolio-card-body { display: flex; flex-direction: column; flex: 1; padding: 22px 24px 24px; }
+.portfolio-card-body .eyebrow { color: #868387; font-size: 10px; letter-spacing: .02em; }
+.portfolio-card-body h4 { margin-top: 11px; font-size: 24px; font-weight: 500; line-height: 1.3; color: #192426; }
+.portfolio-card-body p { margin-top: 10px; color: #4b464c; font-size: 13px; line-height: 1.8; }
+.portfolio-card-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 22px; }
+.portfolio-card-meta span { padding: 5px 9px; color: #67576b; border: 1px solid #ded6df; border-radius: 100px; font: 10px/1.4 var(--mono); }
+.portfolio-group[data-group="visual"] .portfolio-card-meta span, .portfolio-group[data-group="drawing"] .portfolio-card-meta span { color: #79747a; border-color: #ddd6df; }
+.portfolio-group[data-group="visual"] .portfolio-card:first-child .portfolio-card-cover { background: #b54b2e; }
+.portfolio-group[data-group="drawing"] .portfolio-group-grid { grid-template-columns: minmax(0, 1fr); }
+.portfolio-group[data-group="drawing"] .portfolio-card-cover { aspect-ratio: 2.08; }
+.portfolio-group[data-group="drawing"] .portfolio-card-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.portfolio-group[data-group="drawing"] .portfolio-card-meta { grid-column: 1 / -1; }
+.portfolio-card.is-filtered { display: none; }
+.portfolio-group.is-filtered { display: none; }
+
+@media (max-width: 760px) {
+  .pdf-hero-grid, .pdf-section-head, .pdf-takeaway { grid-template-columns: 1fr; gap: 25px; }
+  .pdf-hero { padding-bottom: 44px; }
+  .pdf-hero h1 { font-size: 54px; }
+  .pdf-meta { grid-template-columns: 1fr; }
+  .pdf-meta > div, .pdf-meta > div:first-child, .pdf-meta > div:last-child { min-height: 0; padding: 14px 0; border-right: 0; border-bottom: 1px solid var(--pdf-line); }
+  .pdf-meta > div:last-child { border-bottom: 0; }
+  .pdf-chapter-bar { top: 67px; }
+  .pdf-chapter-nav { justify-content: flex-start; }
+  .pdf-section-head h2 { font-size: 35px; }
+  .pdf-insight-grid, .pdf-route { grid-template-columns: 1fr 1fr; }
+  .pdf-route > div:nth-child(2n) { border-right: 0; }
+  .pdf-route > div { border-bottom: 1px solid var(--pdf-line); }
+  .pdf-route > div:nth-last-child(-n+2) { border-bottom: 0; }
+  .pdf-page-card, .pdf-page-card:nth-child(even) { grid-template-columns: 1fr; }
+  .pdf-page-card:nth-child(even) .pdf-page-visual, .pdf-page-card:nth-child(even) .pdf-page-note { order: initial; }
+  .pdf-page-note { padding: 24px; }
+  .pdf-next { grid-template-columns: 1fr; }
+  .pdf-gallery { grid-template-columns: repeat(2, 1fr); }
+  .pdf-duo { grid-template-columns: 1fr; }
+  .journey-stop { flex-basis: 178px; }
+  .pdf-bar-row { grid-template-columns: 1fr; gap: 8px; }
+  .pdf-table { min-width: 560px; }
+  .portfolio-controls { display: block; }
+  .portfolio-filters { margin-top: 12px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 4px; }
+  .portfolio-filters button { flex: 0 0 auto; }
+  .portfolio-group-heading { display: block; }
+  .portfolio-group-heading p { margin-top: 10px; max-width: none; }
+  .portfolio-group[data-group="visual"] .portfolio-group-heading h3 { font-size: 28px; }
+  .portfolio-group-grid { grid-template-columns: 1fr; }
+  .portfolio-group[data-group="drawing"] .portfolio-card-body { display: block; }
+  .portfolio-group[data-group="drawing"] .portfolio-card-meta { margin-top: 20px; }
+}
+@media (max-width: 430px) {
+  .pdf-hero h1 { font-size: 45px; }
+  .pdf-hero h1 em { margin-top: 15px; }
+  .pdf-lead { font-size: 14px; }
+  .pdf-insight-grid, .pdf-route { grid-template-columns: 1fr; }
+  .pdf-route > div, .pdf-route > div:nth-child(2n) { border-right: 0; border-bottom: 1px solid var(--pdf-line); }
+  .pdf-route > div:last-child { border-bottom: 0; }
+  .pdf-page-note { padding: 20px; }
+  .pdf-gallery { grid-template-columns: 1fr; }
+  .pdf-palette { grid-template-columns: repeat(2, 1fr); }
+}

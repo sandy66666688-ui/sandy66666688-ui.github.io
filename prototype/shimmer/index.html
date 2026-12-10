@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Shimmer · 创作中心</title><link rel="stylesheet" href="style.css?v=20261113-2"></head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="./" aria-label="Shimmer 首页"><span>Shimmer</span><img class="orbit" src="assets/4794b.svg" alt=""><img class="spark" src="assets/951ce.svg" alt=""></a>
+  <nav aria-label="主导航"><small>AI 创作</small><button class="nav-item active" data-nav="home"><img src="assets/00675.svg" alt="">首页</button><button class="nav-item" data-nav="human"><img src="assets/5abbc.svg" alt="">数字人</button><button class="nav-item" data-nav="voice"><img src="assets/904bf.svg" alt="">创建音色</button><button class="nav-item" data-nav="batch"><img src="assets/afd54.svg" alt="">批量生产</button><small>我的</small><button class="nav-item" data-nav="images"><img src="assets/e310a.svg" alt="">图像</button><button class="nav-item" data-nav="videos"><img src="assets/bf1f4.svg" alt="">视频</button><button class="nav-item" data-nav="assets"><img src="assets/4dc03.svg" alt="">资产</button></nav>
+  <button class="profile" id="profile"><img src="assets/97411.svg" alt="">杨博语04</button>
+</aside>
+<main>
+ <header><span>创作中心</span><button class="icon-button" id="notifications" aria-label="消息通知"><img src="assets/29200.svg" alt=""></button></header>
+ <section class="hero" aria-label="开始创作"><h1>你好，今天想要创作什么？</h1><p class="subtitle">从一个想法开始，让 Shimmer 帮你完成创作</p>
+  <div class="composer" id="composer">
+   <div id="mode-fields"></div><textarea id="prompt" aria-label="创作描述" placeholder="描述你的创作目标，或选择一个 Skill 开始…"></textarea>
+   <div id="attachments" class="attachments"></div>
+   <div class="composer-toolbar"><button id="plus" class="plus" aria-label="添加内容" aria-expanded="false">+</button><button id="mode" class="mode-select">Agent<img src="assets/31704.svg" alt=""></button><div id="parameters" class="parameters"></div><div id="tags" class="tags"></div><span class="spacer"></span><button class="send" id="generate" aria-label="开始生成"><img src="assets/ce76a.svg" alt=""></button></div>
+   <div id="popover" class="popover" hidden></div>
+  </div>
+ </section>
+ <section class="recent section"><div class="section-heading"><h2>最近项目</h2><span class="caption">继续你的创作</span><span class="spacer"></span><button id="new-project">＋ 新建项目</button><button id="all-projects" class="muted">全部项目 15 ›</button></div><div id="projects" class="project-grid"></div></section>
+ <section class="skills section"><div class="section-heading"><h2>Skill</h2><span class="spacer"></span><button id="all-skills" class="muted">全部技能 →</button></div><div class="chip-row" id="skill-categories"></div><div class="skill-grid" id="skills"></div></section>
+ <section class="gallery section"><div class="section-heading"><h2>项目广场</h2></div><div class="gallery-toolbar"><div class="chip-row" id="gallery-categories"></div><label class="search"><img src="assets/0a183.svg" alt=""><input id="gallery-search" placeholder="搜索你想创作的内容" aria-label="搜索作品"></label></div><div id="gallery-subcategories" class="tabs"></div><div id="works" class="works-grid"></div></section>
+</main>
+<input type="file" id="file-input" hidden multiple accept="image/*,video/*,audio/*,.pdf,.txt">
+<div id="modal-root"></div><div class="toast" id="toast" role="status" hidden></div><script src="app.js"></script>
+</body></html>

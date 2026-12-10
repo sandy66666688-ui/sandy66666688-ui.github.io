@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/sandy66666688-ui/PicTalkoo",
+  "path": "Sources/Resources/Assets.xcassets",
+  "retrieved": "2026-11-05",
+  "motion": [
+    "Components/EggButton.swift",
+    "Components/EggShape.swift",
+    "Screens/Home/ImageStyleView.swift",
+    "Screens/Device/DeviceSetupFlowView.swift",
+    "Components/FirmwareUpdateComponents.swift"
+  ]
+}

@@ -1,0 +1,82 @@
+@font-face{font-family:PicNoto;src:url(prototype/shimmer/assets/noto-sans-sc-400.ttf);font-weight:400;font-display:swap}@font-face{font-family:PicNoto;src:url(prototype/shimmer/assets/noto-sans-sc-500.ttf);font-weight:500;font-display:swap}@font-face{font-family:PicNoto;src:url(prototype/shimmer/assets/noto-sans-sc-700.ttf);font-weight:700;font-display:swap}
+.pictalkoo-linear{--case-paper:#fffaf1;background:var(--case-paper)}
+.layout-nav{position:sticky;top:var(--portfolio-header-height,82px);z-index:15;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px max(24px,calc((100vw - 1280px)/2));background:#fffaf1f5;border-bottom:1px solid #e9d9c9;font:13px/1.6 PicNoto,sans-serif;backdrop-filter:blur(10px)}
+.layout-nav div{display:flex;gap:26px;overflow:auto;scrollbar-width:none}.layout-nav a{flex-shrink:0;min-height:32px;display:flex;align-items:center;color:#775335;text-decoration:none;white-space:nowrap}.layout-nav a:hover,.layout-nav a[aria-current]{color:#b34d0b;text-decoration:underline;text-underline-offset:7px}.layout-return{font-size:12px}
+.layout-main{max-width:1280px;margin:0 auto;background:#fffaf1}.figma-slide{position:relative;overflow:hidden;width:100%;scroll-margin-top:calc(var(--portfolio-header-height,82px) + 62px)}.figma-slide-scene{position:absolute;left:0;top:0;transform-origin:top left;font-family:PicNoto,sans-serif;color:#111;line-height:1.5;text-align:left}.figma-slide-scene img{vertical-align:middle}.figma-slide-scene [class*="Source_Han_Sans_CN"]{font-family:PicNoto,sans-serif}.figma-slide-scene [class*="Bangla_Sangam_MN"]{font-family:'Bangla Sangam MN',PicNoto,sans-serif}.figma-slide-scene [class*="Source_Han_Sans_CN:Bold"],.figma-slide-scene [class*="Bangla_Sangam_MN:Bold"]{font-weight:700}
+/* The Figma compositions keep their original coordinates at every viewport. */
+.layout-gap { background: #fff; }
+@media (max-width: 760px) {
+  .layout-nav { padding: 8px 16px; gap: 0; }
+  .layout-return { display: none !important; }
+  .layout-nav div { width: 100%; gap: 22px; }
+  .layout-nav a { font-size: 12px; min-height: 38px; }
+  .case-footer { flex-wrap: wrap; }
+}
+@font-face{font-family:PicProtest;src:url(assets/pictalkoo-2026/protest-riot.ttf);font-weight:400;font-display:swap}.figma-slide-scene [class*="Protest_Riot"]{font-family:PicProtest,sans-serif}
+.slide-read{position:absolute;right:14px;bottom:14px;z-index:4;border:1px solid #d6bda4;border-radius:30px;padding:7px 12px;background:#fffaf1ee;color:#854b22;font:12px/1.5 PicNoto,sans-serif;cursor:zoom-in;opacity:0;transition:opacity .15s}.figma-slide:hover .slide-read,.slide-read:focus-visible{opacity:1}.section-detail{position:relative;margin:0;overflow:hidden}.section-detail .figma-slide-scene{transform-origin:top left}.case-viewer-canvas.detail-mode{padding:12px;max-height:calc(100dvh - 120px)}@media(hover:none){.slide-read{opacity:1;font-size:10px;padding:5px 9px;bottom:6px;right:6px}}
+
+@font-face {
+  font-family: PicGongYi;
+  src: local('FZGongYHS-R-GB'), local('FZGONGYHJW--GB1-0');
+}
+@font-face {
+  font-family: PicZhuZi;
+  src: local('FZFW ZhuZi HeiS D'), local('FZFW-ZhuZiHeiS-D--GB1-0');
+  font-weight: 400;
+}
+@font-face {
+  font-family: PicZhuZi;
+  src: local('FZFW ZhuZi HeiS M'), local('FZFW-ZhuZiHeiS-M--GB1-0');
+  font-weight: 500;
+}
+@font-face {
+  font-family: PicZhuZi;
+  src: local('FZFW ZhuZi HeiS B'), local('FZFW-ZhuZiHeiS-B--GB1-0');
+  font-weight: 700;
+}
+.figma-slide-scene [class*="FZGongYHS-R-GB"] {
+  font-family: PicGongYi, 'Arial Narrow', PicNoto, sans-serif;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.figma-slide-scene [class*="FZFW_ZhuZi_HeiS"] {
+  font-family: PicZhuZi, PicNoto, sans-serif;
+}
+.figma-slide-scene [class*="FZFW_ZhuZi_HeiS:B"] { font-weight: 700; }
+.figma-slide-scene [class*="FZFW_ZhuZi_HeiS:M"],
+.figma-slide-scene [class*="Source_Han_Sans_CN:Medium"] { font-weight: 500; }
+.figma-slide-scene [class*="FZFW_ZhuZi_HeiS:D"] { font-weight: 400; }
+.figma-slide-scene [class*="Inter:"] { font-family: Inter, PicNoto, sans-serif; }
+.figma-slide-scene [class*="Inter:Bold"] { font-weight: 700; }
+.figma-slide-scene [class*="Source_Serif_Pro"] { font-family: 'Source Serif Pro', Georgia, serif; font-weight: 700; }
+.figma-slide-scene [class*="Inder:Regular"] { font-family: Inder, PicNoto, sans-serif; }
+.figma-slide-scene [class*="Swiss721_Devanagari:Bold"] { font-family: 'Swiss721 Devanagari', PicNoto, sans-serif; font-weight: 700; }
+.figma-slide-scene [class*="Palatino_Sans_LT_Pro:Bold"] { font-family: 'Palatino Sans LT Pro', PicNoto, sans-serif; font-weight: 700; }
+
+/* Cast shadows use the transparency of the source artwork. */
+.cover-effects { position: absolute; pointer-events: none; }
+.figma-slide-scene [data-node-id="2253:17590"],
+.figma-slide-scene [data-node-id="2253:17592"],
+.figma-slide-scene [data-name="未标题-1 7"] {
+  box-shadow: none;
+}
+.figma-slide-scene [data-node-id="2253:17590"] > div,
+.figma-slide-scene [data-node-id="2253:17592"] > div {
+  display: none;
+}
+.figma-slide-scene [data-node-id="2253:17590"] > img,
+.figma-slide-scene [data-node-id="2253:17592"] > img {
+  filter: var(--logo-inner-shadow) drop-shadow(4px 4px 2.05px rgb(205 61 0 / 31%));
+}
+.figma-slide-scene [data-node-id="2253:17590"] { --logo-inner-shadow: url("#pt-logo-right"); }
+.figma-slide-scene [data-node-id="2253:17592"] { --logo-inner-shadow: url("#pt-logo-left"); }
+.figma-slide-scene [data-name="未标题-1 7"] {
+  filter: drop-shadow(4px -5px 4.35px rgb(232 131 16 / 15%));
+}
+.figma-slide-scene [data-node-id="2253:17588"] {
+  mix-blend-mode: soft-light;
+}
+/* Subpixel strokes can round to zero in a browser's replaced-image layout. */
+.figma-slide-scene [data-node-id="2253:17604"] > div {
+  background: linear-gradient(white, white) center / 100% .3px no-repeat;
+}

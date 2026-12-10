@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1f1f1">
+  <meta name="description" content="蕴和礼 · 大运河礼遇。以通州千荷泻露桥为灵感的艺术香插设计。">
+  <title>蕴和礼 · 大运河礼遇 — Siera Yang</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="yunhe.css?v=original-layout">
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body>
+  <a class="yunhe-back" href="/#visual-title">返回视觉文创</a>
+  <main aria-labelledby="yunhe-title">
+    <h1 class="yunhe-reader-title" id="yunhe-title">蕴和礼 · 大运河礼遇 · 艺术香插设计</h1>
+    <p class="yunhe-reader-title">作者：张欧琦、杨博语</p>
+    <div class="yunhe-artboard">
+      <img class="yunhe-layer" src="/_fast/b2f025428ccebee39a09d268.webp" style="--x:43.97656;--y:300.16309;--w:847;--h:438" width="847" height="438" alt="蕴和礼艺术香插，波浪造型的灯箱与胡桃木托盘">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14088.webp" style="--x:353.91797;--y:322.09375;--w:238;--h:12" width="238" height="12" alt="&lt;礼遇·艺术香插设计&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14089.webp" style="--x:81.63281;--y:326.43945;--w:120;--h:9" width="120" height="9" alt="Tongzhou’s Qianhe Xielu Bridge">
+      <img class="yunhe-layer yunhe-texture" src="/_fast/33196f6184d3cfd5b4a8920d.webp" style="--x:0.00000;--y:0.00000;--w:932;--h:1668" width="932" height="1668" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14111.webp" style="--x:757.49219;--y:327.30273;--w:97;--h:8" width="97" height="8" alt="lotus dewdrops cascading">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14112.webp" style="--x:253.66406;--y:672.66504;--w:570;--h:48" width="570" height="48" alt="本作品为「通州礼遇」城市文创礼品，以现代极简美学重构通州千荷泻露桥意象，整体造型简约流畅、质感精致。设计将运河文化与当代爆火的香文化相融，以轻盈流线呼应桥体、水脉流动，兼具观赏性与使用体验。作品面向城市礼赠、文旅纪念与品质生活人群，作为高端伴手礼，传递通州运河的文化底蕴。">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14113.webp" style="--x:127.09766;--y:633.47266;--w:76;--h:13" width="76" height="13" alt="&lt;设计说明&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14115.webp" style="--x:58.00000;--y:19.00000;--w:315;--h:623" width="315" height="623" alt="蕴和礼书法标识">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14117.webp" style="--x:67.89844;--y:20.86230;--w:120;--h:9" width="120" height="9" alt="中国·北京·通州">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14118.webp" style="--x:403.00000;--y:149.79004;--w:146;--h:51" width="146" height="51" alt="蕴和礼 YUNHEGIFT">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14121.webp" style="--x:563.59766;--y:114.69531;--w:19;--h:7" width="19" height="7" alt="高端">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14122.webp" style="--x:662.16797;--y:159.82812;--w:19;--h:7" width="19" height="7" alt="典雅">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14123.webp" style="--x:765.20703;--y:130.85352;--w:19;--h:7" width="19" height="7" alt="艺术">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14125.webp" style="--x:356.69141;--y:201.50781;--w:238;--h:11" width="238" height="11" alt="大运河礼遇·艺术香插设计">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14126.webp" style="--x:443.43750;--y:235.40137;--w:60;--h:22" width="60" height="22" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14130.webp" style="--x:79.17578;--y:282.31934;--w:44;--h:12" width="44" height="12" alt="（2O26）">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14131.webp" style="--x:447.45312;--y:85.76074;--w:56;--h:52" width="56" height="52" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14143.webp" style="--x:43.97656;--y:737.49707;--w:848;--h:214" width="848" height="214" alt="通州千荷泻露桥">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14144.webp" style="--x:94.59766;--y:890.45605;--w:747;--h:29" width="747" height="29" alt="本设计以通州千荷泻露桥为灵感，复刻“荷露倾泻”的诗意，将新城地标美学与香道文化结合。桥梁流动曲线象征运河水的贯通，承载深厚历史底蕴；香薰典雅、气味流动，仿佛运河水延续文化脉络，带来古今文化的碰撞与交流。设计不仅再现香道文化，更是对城市历史与文化的致敬，形成独特的空间与感官体验。">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14145.webp" style="--x:424.92578;--y:811.32715;--w:93;--h:30" width="93" height="30" alt="蕴和礼 · YUNHEGIFT">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14148.webp" style="--x:215.05469;--y:839.16504;--w:127;--h:27" width="127" height="27" alt="大运河 · Grand Canal in Tongzhou">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14151.webp" style="--x:626.62891;--y:839.16504;--w:98;--h:27" width="98" height="27" alt="底蕴之礼 · heritagegift">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14154.webp" style="--x:451.73438;--y:770.89062;--w:40;--h:37" width="40" height="37" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14166.webp" style="--x:335.94141;--y:83.83105;--w:2;--h:1" width="2" height="1" alt="作者：张欧琦、杨博语">
+      <img class="yunhe-layer yunhe-texture" src="assets/yunhe-case/layout/14106.webp" style="--x:675.00000;--y:159.00000;--w:257;--h:409" width="257" height="409" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14124.webp" style="--x:518.00000;--y:74.00000;--w:385;--h:241" width="385" height="241" alt="蕴和礼手提袋与包装">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14168.webp" style="--x:149.00000;--y:1093.82031;--w:113;--h:113" width="113" height="113" alt="通州千荷泻露桥">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14169.webp" style="--x:323.60156;--y:1093.82031;--w:113;--h:113" width="113" height="113" alt="京杭大运河">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14170.webp" style="--x:498.20703;--y:1093.82031;--w:113;--h:113" width="113" height="113" alt="八里桥">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14171.webp" style="--x:672.80859;--y:1093.82031;--w:113;--h:113" width="113" height="113" alt="沿岸荷叶">
+      <h2 aria-label="设计灵感"><img class="yunhe-layer" src="assets/yunhe-case/layout/14172.webp" style="--x:432.69531;--y:1008.06641;--w:76;--h:13" width="76" height="13" alt="&lt;灵感来源&gt;"></h2>
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14173.webp" style="--x:175.10156;--y:1062.10449;--w:63;--h:8" width="63" height="8" alt="通州千荷泻露桥">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14174.webp" style="--x:357.89062;--y:1062.07129;--w:44;--h:8" width="44" height="8" alt="京杭大运河">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14175.webp" style="--x:541.60156;--y:1062.10449;--w:26;--h:8" width="26" height="8" alt="八里桥">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14176.webp" style="--x:711.70312;--y:1062.03809;--w:35;--h:8" width="35" height="8" alt="沿岸生态">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14177.webp" style="--x:179.33594;--y:1078.04688;--w:52;--h:7" width="52" height="7" alt="·折叠起伏的桥沿">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14178.webp" style="--x:360.29688;--y:1078.07520;--w:38;--h:7" width="38" height="7" alt="·弯曲的河道">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14179.webp" style="--x:528.70703;--y:1078.11719;--w:52;--h:7" width="52" height="7" alt="·独特的拱桥造型">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14180.webp" style="--x:703.73828;--y:1078.02637;--w:52;--h:7" width="52" height="7" alt="·荷叶独特的纹理">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14181.svg" style="--x:293.52344;--y:1082.66309;--w:355;--h:131" width="355" height="131" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14182.webp" style="--x:79.13672;--y:1954.68164;--w:454;--h:220" width="454" height="220" alt="香插结构及尺寸">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14183.webp" style="--x:79.13672;--y:1434.60156;--w:626;--h:337" width="626" height="337" alt="香插产品全景">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14184.svg" style="--x:79.13672;--y:1434.03613;--w:785;--h:1" width="785" height="1" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14185.svg" style="--x:79.13672;--y:1781.50977;--w:785;--h:1" width="785" height="1" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14186.svg" style="--x:79.13672;--y:1944.71582;--w:785;--h:1" width="785" height="1" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14187.svg" style="--x:704.51172;--y:1629.95996;--w:152;--h:1" width="152" height="1" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14188.svg" style="--x:539.23828;--y:1944.90430;--w:1;--h:454" width="1" height="454" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14189.webp" style="--x:712.03516;--y:1477.47168;--w:70;--h:70" width="70" height="70" alt="半透树脂灯箱局部">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14190.webp" style="--x:712.02734;--y:1559.36328;--w:135;--h:51" width="135" height="51" alt="采用通州大运河边的荷叶纹理作为原型，荷叶纹样寓意家庭和睦与财富安康，透过灯光隐约可见的纹理，极具韵味和精致感。">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14191.webp" style="--x:712.44141;--y:1744.20996;--w:144;--h:23" width="144" height="23" alt="胡桃木托盘温润沉稳，与半透树脂形成材质对比，提升质感与东方意蕴。">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14192.webp" style="--x:711.66016;--y:1642.42578;--w:108;--h:9" width="108" height="9" alt="香插托盘材质：精品胡桃木 ">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14193.webp" style="--x:708.63281;--y:1457.14648;--w:126;--h:10" width="126" height="10" alt="灯箱材质：乳白树脂｜荷叶纹样">
+      <h2 aria-label="材质、纹样与结构"><img class="yunhe-layer" src="assets/yunhe-case/layout/14194.webp" style="--x:88.56250;--y:1573.70703;--w:26;--h:35" width="26" height="35" alt="材质
+纹样
+结构"></h2>
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14195.webp" style="--x:786.48828;--y:1477.47168;--w:70;--h:70" width="70" height="70" alt="灯箱的荷叶纹样局部">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14196.webp" style="--x:710.53125;--y:1662.48828;--w:73;--h:73" width="73" height="73" alt="胡桃木纹理">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14197.webp" style="--x:99.89844;--y:1964.42480;--w:110;--h:12" width="110" height="12" alt="&lt;产品结构与尺寸&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14198.webp" style="--x:99.89844;--y:1801.44238;--w:84;--h:12" width="84" height="12" alt="&lt;三视图展示&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14199.webp" style="--x:79.13672;--y:1820.80664;--w:785;--h:115" width="785" height="115" alt="香插的三视图">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14200.webp" style="--x:83.33594;--y:1433.68848;--w:106;--h:208" width="106" height="208" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14203.webp" style="--x:323.26172;--y:1563.67969;--w:137;--h:15" width="137" height="15" alt="全景展示">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14204.webp" style="--x:518.74219;--y:1954.55664;--w:345;--h:377" width="345" height="377" alt="硬盖磁吸礼盒结构">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14205.webp" style="--x:197.35938;--y:2146.45020;--w:234;--h:10" width="234" height="10" alt="主要结构｜产品香插｜分为胡桃木托盘和荷桥灯箱两个部分">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14206.webp" style="--x:79.13672;--y:2179.93652;--w:452;--h:151" width="452" height="151" alt="倒扣收纳状态">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14207.webp" style="--x:100.52734;--y:2367.84863;--w:114;--h:37" width="114" height="37" alt="托盘与灯箱有两种组装方式：
+1）桌摆件状态
+灯箱正向摆放于托盘凹槽中">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14208.webp" style="--x:269.37500;--y:2380.65234;--w:162;--h:23" width="162" height="23" alt="2）包装盒状态
+灯箱倒放扣于托盘凹槽中，便于收纳盒装">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14209.webp" style="--x:96.19531;--y:2346.96387;--w:78;--h:11" width="78" height="11" alt="灵活组装结构">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14210.webp" style="--x:553.51953;--y:2377.27734;--w:213;--h:23" width="213" height="23" alt="包装盒结构为硬盖磁吸翻盒，
+内部放置香插文创一个、线香盒一个、赠礼手卡一张。">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14211.webp" style="--x:553.54297;--y:2346.91895;--w:66;--h:11" width="66" height="11" alt="包装盒结构">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14212.webp" style="--x:75.00000;--y:1309.00000;--w:792;--h:118" width="792" height="118" alt="蕴和礼品牌横幅">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14213.webp" style="--x:741.36719;--y:1378.56934;--w:91;--h:32" width="91" height="32" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14216.webp" style="--x:767.31641;--y:1333.00488;--w:38;--h:36" width="38" height="36" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14228.webp" style="--x:627.04688;--y:2111.49512;--w:20;--h:19" width="20" height="19" alt="">
+      <img class="yunhe-layer" src="/_fast/78cc99ae3adb085b1fc11dfc.webp" style="--x:142.00000;--y:3199.00000;--w:693;--h:390" width="693" height="390" alt="礼盒、手提袋和香插的组合场景">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14230.webp" style="--x:574.64062;--y:2908.28125;--w:29;--h:27" width="29" height="27" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14231.webp" style="--x:623.66797;--y:2908.28125;--w:23;--h:27" width="23" height="27" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14232.webp" style="--x:593.31641;--y:2908.28223;--w:40;--h:4" width="40" height="4" alt="">
+      <img class="yunhe-layer" src="/_fast/934d73af5d104c9e4c938ecb.webp" style="--x:142.00000;--y:3593.70996;--w:693;--h:485" width="693" height="485" alt="点燃线香的桌面场景">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14234.webp" style="--x:308.00000;--y:4083.00000;--w:218;--h:301" width="218" height="301" alt="线香燃烧细节">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14236.webp" style="--x:301.00000;--y:2634.91602;--w:105;--h:99" width="105" height="99" alt="">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14238.webp" style="--x:152.42969;--y:2871.29883;--w:332;--h:176" width="332" height="176" alt="外包装的第一面">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14239.webp" style="--x:447.07031;--y:2903.05078;--w:332;--h:152" width="332" height="152" alt="外包装的第二面">
+      <h2 aria-label="包装视觉展示"><img class="yunhe-layer" src="assets/yunhe-case/layout/14240.webp" style="--x:331.52734;--y:2503.52930;--w:269;--h:23" width="269" height="23" alt="包装视觉展示"></h2>
+      <h2 aria-label="视觉延伸"><img class="yunhe-layer" src="assets/yunhe-case/layout/14249.webp" style="--x:380.71875;--y:3140.71387;--w:170;--h:23" width="170" height="23" alt="视觉延伸"></h2>
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14242.webp" style="--x:488.72656;--y:2771.16016;--w:105;--h:19" width="105" height="19" alt="&lt;logo设计&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14243.webp" style="--x:302.10156;--y:2771.05664;--w:101;--h:17" width="101" height="17" alt="&lt;图形设计&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14244.webp" style="--x:425.69922;--y:2884.36230;--w:104;--h:15" width="104" height="15" alt="&lt;外包装设计&gt;">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14245.webp" style="--x:453.00781;--y:2603.00000;--w:88;--h:174" width="88" height="174" alt="黑色书法字标">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14246.webp" style="--x:543.88281;--y:2603.54102;--w:88;--h:174" width="88" height="174" alt="白色书法字标">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14247.webp" style="--x:534.00000;--y:4083.00000;--w:300;--h:300" width="300" height="300" alt="树脂灯箱与胡桃木托盘近景">
+      <img class="yunhe-layer" src="assets/yunhe-case/layout/14248.webp" style="--x:142.00000;--y:4083.00000;--w:159;--h:301" width="159" height="301" alt="香插的侧面场景">
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f1f1f1"><meta name="description" content="沈阳市南运河滨水景观带改造：场地分析、景观设计与实景渲染。"><title>南运河 · 滨水景观带改造 — Siera Yang</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="project.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="project-footer.css"><link rel="stylesheet" href="nanyunhe.css?v=20261129-four-images"><script src="nanyunhe.js?v=20261129-four-images" defer></script>
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head><body class="studio-page nanyunhe-page" id="top"><a class="skip-link" href="#main">跳至正文</a>
+<main id="main" class="nanyunhe-main">
+<h1 class="sr-only">沈阳市南运河滨水景观带改造</h1>
+<section data-node-id="3190:14250" class="spatial-project" aria-label="南运河景观设计作品">
+<figure class="spatial-board" data-node-id="3190:14408"><a href="/_fast/c980b8bb53a467cc6ed1f146.webp" target="_blank" rel="noopener" aria-label="查看完整设计展板原图"><img src="/_fast/c980b8bb53a467cc6ed1f146.webp" width="3508" height="2480" alt="沈阳市南运河滨水景观带改造展板，包含区位分析、空间组织、设计说明与景观效果图" fetchpriority="high"></a></figure>
+<section class="spatial-renderings" aria-labelledby="render-title"><h2 id="render-title">实景渲染图</h2>
+<div class="render-frame" data-node-id="3193:14419"><div class="render-viewport" tabindex="0" role="region" aria-label="实景渲染长图，可左右滑动" aria-describedby="render-help"><div class="render-strip"><figure class="render-image render-front" data-node-id="3190:14412"><img src="/_fast/28aebecbc278eda8c1f92572.webp" alt="南运河滨水景观正面渲染，水面、游船与跨河景观建筑" draggable="false"></figure>
+<figure class="render-image render-exterior" data-node-id="3190:14413"><img src="/_fast/0b25d17a1e9456faecbe0d28.webp" width="1320" height="930" alt="滨水景观建筑鸟瞰，展示临水平台、步道与曲面屋顶" draggable="false"></figure>
+<figure class="render-image render-interior" data-node-id="3190:14409"><img src="/_fast/113a678b4958bf7b158e3978.webp" width="1320" height="930" alt="景观建筑室内实景渲染，展示曲面屋顶、光影与公共活动空间" draggable="false"></figure>
+<figure class="render-image render-fourth" data-node-id="3190:14415"><img src="/_fast/b5bcd325e4ce7b6ef49ed530.webp" width="4093" height="2894" alt="南运河滨水台阶与公共休憩平台，展示建筑立面、绿植和行人" draggable="false"></figure>
+</div></div></div>
+<p id="render-help" class="sr-only">在框内左右滑动，或聚焦后使用左右方向键查看完整实景长图。</p>
+</section></section>
+<div class="container spatial-next"><a href="/suxie">继续查看 · 手工模块与手绘 <span aria-hidden="true">↗</span></a></div>
+</main><footer class="project-footer" data-project="nanyunhe"><nav class="project-footer-nav" aria-label="页尾导航"><a class="project-footer-return" href="/#drawing-title">← 返回空间设计与手绘</a><span class="project-footer-copyright">© 2026 Siera Yang · 杨博语</span><a class="project-footer-top" href="#top">回到顶部 ↑</a></nav></footer></body></html>

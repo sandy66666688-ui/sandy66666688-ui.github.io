@@ -1,0 +1,13 @@
+{
+  "revealTargets": 57,
+  "independentContentRegions": 48,
+  "captions": 9,
+  "calloutSequences": 6,
+  "originalVectors": 9,
+  "sourceCropPixelMatch": true,
+  "localAssets": "pass",
+  "masks": "pass",
+  "sequenceTests": "pass: caption waits for full line, shared lines, reduced motion, cancellation, fail-open",
+  "browserQA": "unverified: CUA connection timed out",
+  "staticFallback": "original full artwork remains unmasked unless initialization succeeds"
+}

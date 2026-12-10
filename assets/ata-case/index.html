@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN" data-shell="v2">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f6">
+  <title>ATA · 工作日程</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="cloud.css"><link rel="stylesheet" href="frontend-refresh.css"><link rel="stylesheet" href="shell.css"><link rel="stylesheet" href="chat.css"><link rel="stylesheet" href="auth-gate.css"><link rel="stylesheet" href="opening-demo.css">
+</head>
+<body class="font-standard">
+  <div class="app-shell">
+    <span class="shell-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <header class="topbar">
+      <div class="topbar-actions">
+        <div class="desktop-window-tools" id="desktopWindowTools" hidden aria-label="桌面窗口与猫头鹰"><button type="button" class="outline-button" id="toggleDesktopOwl">隐藏猫头鹰</button></div>
+        <button class="icon-button" id="openSettings" aria-label="记录与设置">···</button>
+      </div>
+    </header>
+    <main>
+      <div class="date-navigation schedule-toolbar">
+        <div class="date-browse"><span class="date-year" id="dateYear" hidden>2026年<span aria-hidden="true"> ｜</span></span><span class="date-pill"><button class="icon-button" id="prevDay" aria-label="前一天">‹</button><span class="date-control"><span id="dateLabel"></span><input type="date" id="viewDate" tabindex="-1" aria-hidden="true"></span><button class="icon-button" id="nextDay" aria-label="后一天">›</button><button type="button" class="date-calendar-trigger" id="dateCalendarTrigger" aria-label="选择日期" aria-haspopup="dialog" aria-expanded="false" aria-controls="dateCalendar"><svg viewBox="0 0 11 11" aria-hidden="true" focusable="false"><path d="M2.6 2h5.8A1.6 1.6 0 0 1 10 3.6v4.8A1.6 1.6 0 0 1 8.4 10H2.6A1.6 1.6 0 0 1 1 8.4V3.6A1.6 1.6 0 0 1 2.6 2Z"/><path d="M1 4.6h9M3.5 1v2M7.5 1v2"/></svg></button><div class="date-calendar" id="dateCalendar" role="dialog" aria-label="选择日期" hidden></div></span><button class="outline-button" id="locateTime">回到当前</button></div>
+        <div class="schedule-modes"><div class="range-switch" role="group" aria-label="时间线查看范围"><button type="button" data-range="day" aria-pressed="true">日</button><button type="button" data-range="week" aria-pressed="false">周</button><button type="button" data-range="month" aria-pressed="false">月</button></div><div class="range-switch pack-scope" id="packScope" role="group" aria-label="事件库的时间范围" hidden><button type="button" data-pack-scope="day" aria-pressed="false">日</button><button type="button" data-pack-scope="week" aria-pressed="false">周</button><button type="button" data-pack-scope="month" aria-pressed="false">月</button><button type="button" data-pack-scope="all" aria-pressed="true">全部</button></div><button type="button" class="pack-select-toggle" id="packSelectToggle" aria-pressed="false" hidden>选择</button></div>
+        <div class="save-status"><span class="local-note" role="status">● 修改自动保存</span><button class="text-button" id="retrySave" hidden>重试保存</button></div>
+      </div>
+      <section class="view is-active" id="homeView" data-view="home" aria-label="今天与时间线">
+        <div class="home-layout">
+          <!-- Kept outside the scrolling column: the Mac app's native scroller clips pinned children. -->
+          <div class="shell-side-head"><h2 class="shell-side-title">Today list</h2><div class="side-view"><button type="button" class="shell-side-filter" id="sideViewTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="sideViewMenu" aria-label="查看方式：分类查看"><span id="sideViewLabel">分类查看</span><img src="assets/chat/icon-chevron-down.svg" alt="" width="13" height="13"></button><div class="side-view-menu" id="sideViewMenu" role="menu" aria-label="查看方式" hidden><button type="button" role="menuitemradio" data-side-view="aggregate" aria-checked="false" tabindex="-1">聚合查看</button><button type="button" role="menuitemradio" data-side-view="category" aria-checked="true" tabindex="-1">分类查看</button></div></div></div>
+          <aside class="home-global" data-active-tab="tasks" aria-label="今日全局信息">
+            <div id="globalAccountMount" class="global-account-mount"></div>
+            <div id="globalSyncMount" class="global-sync-mount"></div>
+            <section class="global-section today-section task-group" id="todaySection" role="tabpanel" aria-labelledby="todayTasksTitle">
+              <div class="section-heading"><div><p class="eyebrow">全局视角</p><h2 id="todayTasksTitle">今日事项</h2></div></div>
+              <button type="button" class="task-group-heading" data-collapse aria-expanded="true" aria-controls="todayTaskList"><span>已定时间·事项</span><span class="task-group-count" id="scheduledTaskCount"></span></button>
+              <div class="today-task-list" id="todayTaskList"></div>
+            </section>
+            <section class="unscheduled-box paper-card task-group" id="unscheduledDrop" aria-labelledby="unscheduledTitle"><div class="section-heading"><h2 id="unscheduledTitle">未定时间事项</h2><span class="muted">点开安排，或拖进时间线</span></div><button type="button" class="task-group-heading" data-collapse aria-expanded="true" aria-controls="unscheduledList"><span>未定时间·事项</span><span class="task-group-count" id="unscheduledCount"></span></button><div id="unscheduledList"></div></section>
+            <section class="global-section completed-section task-group is-collapsed" aria-labelledby="completedTitle">
+              <h2 class="sr-only" id="completedTitle">已完成事项</h2>
+              <button type="button" class="task-group-heading" data-collapse aria-expanded="false" aria-controls="completedTaskList"><span>已完成·事项</span><span class="task-group-count" id="todayTaskCount"></span></button>
+              <div class="today-task-list" id="completedTaskList"></div>
+            </section>
+            <section class="global-section overdue-section task-group" id="overdueSection" role="tabpanel" aria-labelledby="globalTabOverdue">
+              <button type="button" class="task-group-heading" data-collapse aria-expanded="true" aria-controls="overdueTaskList"><span>逾期·事项</span><span class="task-group-count" id="overdueTaskCount"></span></button>
+              <div class="today-task-list" id="overdueTaskList"></div>
+            </section>
+            <section class="global-section aggregate-section" id="aggregateSection" aria-label="所有事件"><div class="today-task-list" id="aggregateTaskList"></div></section>
+          </aside>
+          <section class="home-timeline" aria-labelledby="homeTimelineTitle">
+            <h1 class="sr-only" id="homeTimelineTitle" tabindex="-1">时间线</h1>
+            <p class="sr-only" id="taskCountMeta"></p>
+            <div id="calendarOverview" class="calendar-overview" hidden tabindex="0" aria-label="日程日期概览，可左右滚动"></div>
+            <div id="dayTimelineView">
+            <div class="timeline-toolbar">
+              <span class="muted">00:00 — 24:00</span>
+              <label class="zoom-label">刻度 <select id="timelineZoom" aria-label="时间线缩放"><option value="0.75">紧凑</option><option value="1" selected>标准</option><option value="1.5">舒展</option></select></label>
+            </div>
+            <p id="timelineFeedback" class="timeline-note" role="status">每个色块都可以单独拖动；拖动上边调整开始、底边调整结束，松手自动保存。</p>
+            <div class="timeline-empty" id="timelineEmpty" hidden><span>这一天还没有定时安排，可以先记下要做的事。</span><button class="text-button" id="tryDemo" data-action="demo">看看示例 →</button></div>
+            <div class="timeline-card paper-card"><div class="timeline-scroll" id="timelineScroll" tabindex="0" aria-label="时间线，可上下查看时间、左右查看并行事项"><div class="timeline-content" id="timelineContent"><div class="lane-labels"><span class="ruler-heading">时间</span><div id="timelineColumnLabels" class="column-labels"><span>第 1 列</span></div></div><div class="timeline-canvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="day-grid" id="dayGrid"><div class="timeline-periods" id="timelinePeriods" aria-label="一天的四个时段"></div><div class="current-time-line" id="currentTimeLine"><span></span><time id="currentTimeLabel"></time></div><section class="day-recap" id="dayRecap" role="region" hidden></section><div class="timeline-calendar" id="timelineCalendar" aria-label="苹果日历"></div><div class="timeline-tasks" id="timelineTasks"></div><div class="timeline-tasks timeline-drafts" id="timelineDrafts"></div></div></div></div></div></div>
+            <div id="timelineConflicts" class="conflict-panel" hidden></div>
+            </div>
+          </section>
+          <aside class="home-sidebar" aria-label="所选日期摘要">
+            <div id="scheduleSummary" class="schedule-summary" aria-label="所选范围的日程进度"></div>
+            <article class="next-card paper-card">
+              <div class="card-kicker"><span class="status-dot warm"></span><span id="nextKicker">接下来</span></div>
+              <div id="nextTaskContent"></div>
+              <div class="event-progress" id="eventProgress"></div>
+              <div class="event-setting" id="eventRepeatSetting"></div>
+              <div class="event-details" id="eventDetails"></div>
+              <div class="card-actions" id="nextTaskActions"></div>
+            </article>
+          </aside>
+        </div>
+      </section>
+      <section class="view" id="packView" data-view="pack" aria-label="事件库"><div class="pack-account-mount" id="packAccountMount"></div><div class="pack-shell"><div class="pack-select-tools" id="packSelectTools" role="group" aria-label="批量选择事件" hidden></div><div class="pack-columns" id="packColumns"></div></div></section>
+    </main>
+    <nav class="bottom-nav" aria-label="主导航"><button class="nav-item is-active" data-nav="home" aria-current="page"><span class="nav-icon">⌂</span><span class="nav-label-narrow">日程表</span><span class="nav-label-wide">日程</span></button><button class="nav-item" data-nav="pack"><span class="nav-icon">▢</span><span class="nav-label-narrow">记事包</span><span class="nav-label-wide">事件库</span><span class="nav-badge" id="pendingBadge" hidden></span></button></nav>
+    <div class="ch-root" id="chatRoot" data-chat-root></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="evc-diamond" viewBox="0 0 9 9"><path d="M4.5 0.25L8.75 4.5L4.5 8.75L0.25 4.5L4.5 0.25Z" fill="currentColor"/><path d="M8.04297 4.5L4.5 8.04297L0.957031 4.5L4.5 0.957031L8.04297 4.5Z" fill="none" stroke="#000" stroke-opacity="0.2"/></symbol></svg>
+  </div>
+  <div class="modal-backdrop" id="captureModal" aria-hidden="true"><section class="capture-sheet" role="dialog" aria-modal="true" aria-labelledby="captureTitle"><div class="sheet-handle"></div><div class="sheet-header"><div><p class="eyebrow">快速记录</p><h2 id="captureTitle">记下一件事</h2></div><button class="close-button capture-close" id="closeCapture" aria-label="关闭记录"><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div><div class="mode-tabs"><button data-mode="text" aria-pressed="true"><span class="mode-latin" aria-hidden="true">Aa</span>文字</button><button data-mode="voice" aria-pressed="false"><svg class="mode-mic" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect x="3.4" y=".8" width="3.2" height="5.4" rx="1.6"/><path d="M1.8 4.8C1.8 6.6 3.2 7.9 5 7.9S8.2 6.6 8.2 4.8M5 7.9v1.4"/></svg>语音</button></div><div id="voiceControls" hidden><button class="record-button" id="recordButton"><span class="record-icon">●</span><span id="recordButtonLabel">点击开始说</span></button><p id="voiceHint" class="muted">识别后的文字可以修改；收进卡包后再确认加入日程。</p></div><label class="sr-only" for="captureText">记录内容</label><textarea id="captureText" maxlength="5000" placeholder="例如：明天下午三点和同事开方案会，一小时"></textarea><div class="capture-footer"><span class="capture-status" id="captureStatus" role="status">这条记录会保存在本机。</span><div class="sheet-actions"><button class="outline-button" id="cancelCapture">稍后再写</button><button class="primary-button" id="confirmCapture">收进卡包并整理</button></div></div></section></div>
+  <div class="modal-backdrop" id="reminderPromptModal" aria-hidden="true">
+    <section class="small-modal paper-card reminder-prompt" role="dialog" aria-modal="true" aria-labelledby="reminderPromptTitle" aria-describedby="reminderPromptText">
+      <div class="sheet-header"><h2 id="reminderPromptTitle">开启系统通知？</h2><button class="close-button" id="closeReminderPrompt" aria-label="暂不开启系统通知">×</button></div>
+      <p id="reminderPromptText"></p>
+      <p class="muted">之后也可以在“设置 › 临近事项提示”中更改。</p>
+      <div class="range-switch reminder-prompt-actions" role="group" aria-label="是否开启系统通知"><button type="button" class="reminder-prompt-accept" id="acceptReminderPrompt">开启系统通知</button><button type="button" id="declineReminderPrompt">暂不</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="bulkDeleteModal" aria-hidden="true">
+    <section class="small-modal paper-card bulk-delete-prompt" role="alertdialog" aria-modal="true" aria-labelledby="bulkDeleteTitle" aria-describedby="bulkDeleteText">
+      <div class="sheet-header"><h2 id="bulkDeleteTitle">删除选中的卡片？</h2><button class="close-button" id="closeBulkDelete" aria-label="取消删除">×</button></div>
+      <p id="bulkDeleteText"></p>
+      <p class="muted">原文、整理结果和状态都会保留在撤销记录里，可在卡包上方一次恢复全部。</p>
+      <div class="range-switch reminder-prompt-actions" role="group" aria-label="确认批量删除"><button type="button" id="cancelBulkDelete">取消</button><button type="button" class="bulk-delete-confirm" id="confirmBulkDelete">删除</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="dropModal" aria-hidden="true">
+    <section class="small-modal paper-card pack-drop" role="dialog" aria-modal="true" aria-labelledby="dropTitle" aria-describedby="dropText">
+      <div class="sheet-header"><div><p class="eyebrow" id="dropEyebrow"></p><p class="drop-lead" id="dropLead" hidden></p><h2 id="dropTitle"></h2></div><button type="button" class="close-button" id="closeDrop" aria-label="关闭"><svg viewBox="0 0 16 19" aria-hidden="true" focusable="false"><path d="M3 5 13 15M13 5 3 15"/></svg></button></div>
+      <p class="drop-text" id="dropText"></p>
+      <div id="dropActions" role="group" aria-label="确认这次移动"><button type="button" id="cancelDrop">取消</button><button type="button" id="confirmDrop">确定</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Message cards (消息提示): the last deletion and reminders, one stack in the top-right corner, one look, a × on each. -->
+  <section class="notice-stack" id="noticeStack" aria-label="消息">
+    <div class="notice" id="cardDeleteNotice" data-notice="deletion" hidden><div class="notice-copy" role="status"><p class="notice-title" id="cardDeleteMessage"></p><span class="notice-detail" id="cardDeleteDetail"></span></div><div class="notice-actions"><button type="button" class="notice-action" id="undoCardDelete">撤销删除</button></div><button type="button" class="notice-close" data-action="close-deletion" aria-label="关闭删除提示">×</button></div>
+    <div class="notice-group" id="reminderPanel" aria-label="临近事项提示" hidden></div>
+  </section>
+  <div class="event-category-menu" id="eventCategoryMenu" role="menu" aria-label="事件分类" hidden></div>
+  <script src="desktop-bridge.js"></script><script src="core.js"></script><script src="ai-capture.js"></script><script src="chat-constraints.js"></script><script src="frontend-calendar.js"></script><script src="frontend-reminders.js"></script><script src="event-card.js"></script><script src="day-summary.js"></script><script src="help-retrieval.js"></script><script src="chat-core.js"></script><script src="chat-flow.js"></script><script src="cloud-config.js"></script><script src="cloud.js"></script><script src="cloud-ui.js"></script><script src="auth-gate.js"></script><script src="app.js"></script><script src="attachment-reader.js"></script><script src="chat.js"></script><script src="desktop-chat-bridge.js"></script><script src="opening-demo.js"></script><script src="onboarding-launch.js"></script>
+</body>
+</html>

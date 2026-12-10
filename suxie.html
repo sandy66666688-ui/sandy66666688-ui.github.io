@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<script>document.documentElement.classList.add('js')</script>
+<meta content="#efeee4" name="theme-color"/>
+<meta content="手工模块与手绘：白鹿仓、庖丁解牛与古建筑场景的线性观察与手作表达。" name="description"/>
+<title>手工模块与手绘 · 观察与表达 — Siera Yang</title>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="styles.css?v=20261130-sheep" rel="stylesheet"/><link href="project.css?v=20260910-logo1" rel="stylesheet"/><link href="studio.css?v=20260911-light3" rel="stylesheet"/><link href="pdf-projects.css?v=20260916-story2" rel="stylesheet"/>
+<script defer="" src="script.js?v=20260912-reveal1"></script>
+<link href="experience.css?v=20261105" rel="stylesheet"/><script defer="" src="experience.js?v=20261105"></script><link href="original-gallery.css?v=20261106-originals2" rel="stylesheet"/>  <link rel="stylesheet" href="project-footer.css?v=20261128-1">
+<link rel="stylesheet" href="contact-dialog.css?v=20261130-all">
+<script src="about-contact.js?v=20261130-all" defer></script>
+<style data-navigation-feedback>
+.home-pill,
+.showcase-card,
+.portfolio-card a,
+.recent-card a,
+.site-header nav a {
+  touch-action: manipulation;
+}
+
+.home-pill:active,
+.showcase-card:active,
+.portfolio-card a:active,
+.recent-card a:active,
+.site-header nav a:active,
+a[data-navigation-pending] {
+  filter: brightness(.78) saturate(.86);
+  transition-duration: 0s;
+}
+
+html[data-navigation-pending]::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  height: 2px;
+  background: #56827d;
+  pointer-events: none;
+}
+</style>
+<script data-navigation-feedback>
+(() => {
+  const page = document.documentElement;
+  let pendingLink;
+
+  window.addEventListener('pageshow', () => {
+    pendingLink?.removeAttribute('data-navigation-pending');
+    page.removeAttribute('data-navigation-pending');
+    pendingLink = undefined;
+  });
+
+  window.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a[href]');
+    if (!link || link.hasAttribute('download') || link.hasAttribute('data-open-contact') ||
+        link.target && link.target.toLowerCase() !== '_self') return;
+
+    const destination = new URL(link.href);
+    if (!/^https?:$/.test(destination.protocol) || destination.origin !== location.origin ||
+        destination.pathname === location.pathname && destination.search === location.search) return;
+
+    pendingLink?.removeAttribute('data-navigation-pending');
+    pendingLink = link;
+    pendingLink.setAttribute('data-navigation-pending', '');
+    page.setAttribute('data-navigation-pending', '');
+  });
+})();
+</script>
+<script data-navigation-warmup>
+(() => {
+  const selectors = [
+    '.home-pill-secondary', '.showcase-card', '.portfolio-card a',
+    '.recent-card a', '.site-header a', '.welcome-header a',
+  ];
+  const eligible = selectors.map(selector => `${selector}[href]`).join(', ');
+  const excluded = '[data-open-contact], [download], [target]:not([target="_self"]), [href*="#"], [href*="?"]';
+
+  function destination(link) {
+    if (!link || link.matches(excluded)) return null;
+    const url = new URL(link.href);
+    if (!/^https?:$/.test(url.protocol) || url.origin !== location.origin ||
+        url.pathname === location.pathname) return null;
+    return url.pathname;
+  }
+
+  function addRules(rules) {
+    const tag = document.createElement('script');
+    tag.type = 'speculationrules';
+    tag.textContent = JSON.stringify(rules);
+    document.head.append(tag);
+  }
+
+  function start() {
+    const connection = navigator.connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    if (HTMLScriptElement.supports?.('speculationrules')) {
+      addRules({ prerender: [{
+        where: { and: [
+          { href_matches: '/*' },
+          { selector_matches: eligible },
+          { not: { selector_matches: excluded } },
+          { not: { href_matches: location.pathname } },
+        ] },
+        eagerness: 'eager',
+      }] });
+
+      if (!document.body.classList.contains('home-page')) return;
+      const warmHome = () => {
+        if (document.visibilityState !== 'visible') return;
+        const constrained = connection?.effectiveType === '3g';
+        const primary = destination(document.querySelector('.home-pill-secondary'));
+        const candidates = [primary, ...Array.from(document.querySelectorAll(
+          '.site-header nav a[href], .showcase-card[href]'
+        ), destination)].filter(Boolean);
+        const urls = [...new Set(candidates)].slice(0, constrained ? 4 : 8);
+        if (!urls.length) return;
+        const prefetch = constrained ? urls : urls.filter(url => url !== primary);
+        if (prefetch.length) addRules({ prefetch: [{ urls: prefetch, eagerness: 'immediate' }] });
+        if (!primary) return;
+        const warmSearch = () => {
+          if (document.visibilityState === 'visible') {
+            addRules({ prerender: [{ urls: [primary], eagerness: 'immediate' }] });
+          }
+        };
+        if (constrained && document.readyState !== 'complete') {
+          window.addEventListener('load', warmSearch, { once: true });
+        } else warmSearch();
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(warmHome, { timeout: 500 });
+      else window.setTimeout(warmHome, 200);
+      return;
+    }
+
+    if (!document.createElement('link').relList.supports?.('prefetch')) return;
+    const warmed = new Set();
+    function prefetch(url) {
+      if (!url || warmed.has(url) || warmed.size >= 3) return;
+      warmed.add(url);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.append(link);
+    }
+    function warmIntent(event) {
+      if (!(event.target instanceof Element)) return;
+      if (event.type === 'pointerover' && event.pointerType === 'touch') return;
+      prefetch(destination(event.target.closest(eligible)));
+    }
+    if (document.body.classList.contains('home-page')) {
+      const primary = destination(document.querySelector('.home-pill-secondary'));
+      if (document.readyState === 'complete') prefetch(primary);
+      else window.addEventListener('load', () => prefetch(primary), { once: true });
+    }
+    window.addEventListener('focusin', warmIntent);
+    window.addEventListener('pointerover', warmIntent, { passive: true });
+    window.addEventListener('pointerdown', warmIntent, { passive: true });
+  }
+
+  function startWhenVisible() {
+    if (document.prerendering) document.addEventListener('prerenderingchange', start, { once: true });
+    else start();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startWhenVisible, { once: true });
+  else startWhenVisible();
+})();
+</script>
+</head>
+<body class="experience-page story-page studio-page pdf-project-page suxie-page" id="top">
+<a class="skip-link" href="#main">跳至正文</a>
+<header class="site-header"><a aria-label="Siera Yang 首页" class="wordmark" href="/"><span aria-hidden="true" class="wordmark-mascot"></span>Siera Yang<span class="wordmark-small">杨博语</span></a><nav aria-label="主导航"><a href="/#drawing-title">作品</a><a href="/about">关于我</a><a class="nav-contact" href="/about#contact" data-open-contact aria-haspopup="dialog" aria-controls="contact-dialog">联系 ↗</a></nav></header>
+<main class="pdf-project-main" id="main">
+<section aria-labelledby="project-title" class="pdf-hero container">
+<a class="back-link" href="/#drawing-title">← 返回空间设计与手绘</a>
+<div class="pdf-hero-grid">
+<div class="reveal-stagger"><p class="pdf-kicker">04 / DRAWING · OBSERVATION · HANDMADE</p><h1 id="project-title">手工模块与手绘<em>From observation to line / 从观察开始</em></h1><p class="pdf-lead">把建筑、器物和人在空间中的关系，放慢成手工模型与线性手绘。这里没有复杂的产品流程，只有对比例、结构、节奏和现场感的持续观察。</p></div>
+<section class="art-theatre drawing-theatre"><div class="art-theatre-title"><h2>在一笔一画里，<br/>重新看见空间。</h2><p>移动指针探索线条，拖动滑杆查看细部。</p></div><div class="drawing-window"><img alt="手工模型与手绘的 Figma 独立原图" class="" height="1024" loading="lazy" src="/_fast/7a248051c2a257d0011cc7f3.webp" width="678"/></div><label class="drawing-control">细看线条 <input aria-label="放大手绘细节" max="2.4" min="1" step="0.1" type="range" value="1"/></label></section>
+</div>
+<dl class="pdf-meta reveal"><div><dt>能力重点</dt><dd>空间观察、线条控制与结构表达</dd></div><div><dt>表达方式</dt><dd>手工模型、建筑速写、留白与题字</dd></div><div><dt>视觉语气</dt><dd>灰绿纸张、墨线、印章与克制留白</dd></div></dl>
+</section>
+<section aria-label="建筑速写原图" class="drawing-archive container"><h2>让线条，留下现场。</h2><figure class="source-frame"><a class="zoomable" href="/_fast/e729384a1471bcb18d288120.webp"><img alt="白鹿仓全景写生原图" height="947" loading="lazy" src="/_fast/e729384a1471bcb18d288120.webp" width="2552"/></a><figcaption>白鹿仓全景写生 · 独立原始作品</figcaption></figure><div class="drawing-studies"><figure class="source-frame"><a class="zoomable" href="/_fast/425e2d046fdc180b44dac3d3.webp"><img alt="建筑结构线性速写原图" height="3761" loading="lazy" src="/_fast/425e2d046fdc180b44dac3d3.webp" width="1867"/></a></figure><figure class="source-frame"><a class="zoomable" href="/_fast/c8fd65e9652135375450f078.webp"><img alt="建筑结构线性速写原图" height="3759" loading="lazy" src="/_fast/c8fd65e9652135375450f078.webp" width="1850"/></a></figure><figure class="source-frame"><a class="zoomable" href="/_fast/0fff248741a52dfa58a4fbb7.webp"><img alt="建筑结构线性速写原图" height="3742" loading="lazy" src="/_fast/0fff248741a52dfa58a4fbb7.webp" width="1821"/></a></figure></div></section><div class="pdf-chapter-bar"><nav aria-label="手工模块与手绘项目章节" class="pdf-chapter-nav container"><a data-index="01" href="#practice">练习方法</a><a data-index="02" href="#pages">作品页</a><a data-index="03" href="#takeaway">能力回收</a></nav></div>
+<section class="pdf-story-section container" id="practice">
+<div class="pdf-section-head reveal"><div><h2>先看清结构，再决定线条留下什么。</h2></div><p>手绘是我从建筑训练带来的底层能力：在复杂的现场里辨认主要关系，用有限的线条保留尺度、层次和人的痕迹。</p></div>
+<div class="pdf-insight-grid reveal-stagger"><article class="pdf-insight"><h3>先找骨架</h3><p>用梁柱、屋顶、道路和视线建立空间的基本秩序。</p></article><article class="pdf-insight"><h3>再找节奏</h3><p>重复的窗、檐、屋脊与树影，决定画面的呼吸。</p></article><article class="pdf-insight"><h3>最后留痕迹</h3><p>题字、印章和不完全的线，让作品保留观察者的时间。</p></article></div>
+</section>
+<section class="pdf-story-section container" id="pages">
+<div class="pdf-section-head reveal"><div><h2>一张图，一个观察现场。</h2></div><p>三页作品分别记录了手工模型、白鹿仓全景与古建筑聚落。它们共同体现我对空间层次、视线组织和传统建筑细节的敏感度。给每一张画留出呼吸的空间，比把它们并排挤在一起更接近手绘本身的节奏。</p></div>
+<p class="pdf-aside reveal"><strong>从手工结构里，练习空间的尺度感。</strong> 室内手工模块被转换成线稿，梁柱、桌椅、人物与光线共同形成一个可以被阅读的空间剖面——先用模型理解，再用线条取舍，让结构和生活痕迹同时存在。</p>
+<figure class="source-frame pdf-spotlight reveal">
+<a aria-label="放大手工模块与手绘室内场景" class="zoomable" href="/_fast/7a248051c2a257d0011cc7f3.webp"><img alt="手工模块与手绘室内场景，线条记录梁柱、桌椅与人物关系" height="1024" loading="lazy" src="/_fast/7a248051c2a257d0011cc7f3.webp" width="678"/></a>
+<figcaption><span>67 · 手工模块与手绘</span><span>室内手工模型线稿</span></figcaption>
+</figure>
+<p class="pdf-aside reveal"><strong>用留白，让建筑聚落慢慢显现。</strong> 全景写生从大片空白进入密集屋顶与树影，视线沿着聚落的边缘移动，题字成为画面中的另一条路径——以留白控制观察节奏，用密度变化表达远近关系。</p>
+<div class="research-note"><span>71 · 白鹿仓全景写生</span><span>建筑聚落与题字并置</span></div>
+<p class="pdf-aside reveal"><strong>让建筑的关系，比单体更重要。</strong> 屋顶、院落、街巷与树木层层叠合，速写关注的是聚落如何形成整体，而不只是某一座建筑的外观——用连续线条串起院落和街道，在复杂细节中保持整体方向。</p>
+<div class="research-note"><span>72 · 古建筑聚落速写</span><span>屋顶、院落与街巷的层叠速写</span></div>
+<div class="pdf-system-band reveal"><p>手绘不是与数字设计分开的另一种技能。它训练我在进入系统之前先观察人、空间和物体如何彼此影响。</p><div class="pdf-system-tags"><span>比例</span><span>结构</span><span>视线</span><span>现场感</span></div></div>
+</section>
+<section class="pdf-takeaway container reveal" id="takeaway"><div><h2>把观察，带进每一次设计判断。</h2></div><div><p>手工模块与手绘是作品集的收束：它们不追求功能数量，而是呈现我如何建立空间感、如何处理细节，以及如何在复杂信息中保持克制。</p><p>从建筑到产品，我一直在练习同一件事：先看见关系，再决定表达。</p></div></section>
+<div class="pdf-next container"><a href="/junma"><strong>骏马无缰：把年俗做成可收藏的礼物</strong><span>↖</span></a><a href="/about"><strong>了解我的设计路径</strong><span>↗</span></a></div>
+<div class="source-evidence container"><details><summary>查看原始研究与设计稿</summary><p>保留原始图文资料，供核对研究过程与设计迭代。</p><a href="/archive-before-experience/suxie" rel="noopener" target="_blank">打开原始项目资料 ↗</a></details></div></main>
+<footer class="project-footer" data-project="suxie">
+    <nav class="project-footer-nav" aria-label="页尾导航">
+      <a class="project-footer-return" href="/#drawing-title">← 返回空间设计与手绘</a>
+      <span class="project-footer-copyright">© 2026 Siera Yang · 杨博语</span>
+      <a class="project-footer-top" href="#top">回到顶部 ↑</a>
+    </nav>
+  </footer>
+</body>
+</html>

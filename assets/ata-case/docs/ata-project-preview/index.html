@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATA · 跨端 AI 日程工具</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    img { display: block; }
+    [hidden] { display: none !important; }
+
+    .long-page {
+      --side-gutter: clamp(16px, 7vw, 112px);
+      display: grid;
+      grid-template-columns:
+        minmax(0, 1fr) min(1440px, calc(100% - 2 * var(--side-gutter))) minmax(0, 1fr);
+    }
+    .artboard { grid-area: 1 / 2; min-width: 0; }
+    /* Continue the original colors at every height of the collage. */
+    .long-page::before, .long-page::after {
+      content: '';
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+    .long-page::before { grid-area: 1 / 1; background-image: url('assets/page-edge-left.png'); }
+    .long-page::after { grid-area: 1 / 3; background-image: url('assets/page-edge-right.png'); }
+    .art { width: 100%; height: auto; }
+    .device-section { position: relative; }
+    .device-tabs, .device-stage { position: absolute; }
+
+    /* Coordinates are relative to the 1440 × 1350 device section in Figma. */
+    .device-tabs {
+      z-index: 2;
+      top: 10.8%;
+      left: 39.2%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 15%;
+      height: 5.6%;
+    }
+    .device-tab {
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .device-tab:focus-visible, .device-stage:focus-visible {
+      outline: 2px solid #6555c8;
+      outline-offset: 2px;
+    }
+
+    .device-stage {
+      z-index: 1;
+      inset: 15.6% 4% 5.3%;
+      touch-action: pan-y pinch-zoom;
+      cursor: grab;
+    }
+    .device-stage[data-dragging] { cursor: grabbing; }
+    .device-stage:focus { border-radius: 20px; }
+    .device-alternate {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .desktop-background, .desktop-indicator {
+      position: absolute;
+      user-select: none;
+    }
+    .desktop-background {
+      top: 14.5925926%;
+      left: 2.3611111%;
+      width: 93.0555556%;
+      height: auto;
+    }
+    .desktop-indicator {
+      top: 14.8518519%;
+      height: 0.3703704%;
+      border-radius: 100vw;
+    }
+    .desktop-indicator.phone {
+      left: 42.3958333%;
+      width: 1.7361111%;
+      background: linear-gradient(90deg, #d4bcdf, #b8bdd7);
+    }
+    .desktop-indicator.desktop {
+      left: 48.5763889%;
+      width: 4.8611111%;
+      background: linear-gradient(90deg, #aaaed7, #a3afd2);
+    }
+
+    .screen-reader {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+  <link rel="stylesheet" href="devices.css">
+  <meta name="ata-ios-reference" content="a18a2d01e3dde947735c2de236ec4930049fd455">
+</head>
+<body>
+  <main class="long-page" aria-labelledby="page-title">
+    <div class="artboard">
+    <h1 id="page-title" class="screen-reader">ATA 跨端 AI 日程工具 · 作品集</h1>
+    <img class="art" src="assets/art-00000.webp" width="1440" height="2550"
+      alt="ATA 项目封面、产品介绍与桌面工作台">
+    <img class="art" src="assets/art-02550.webp" width="1440" height="2550"
+      alt="用户情境、体验地图与跨端设计原则" loading="lazy">
+
+    <section class="device-section" aria-label="手机端与电脑端展示" id="devices">
+      <img class="art" src="assets/art-05100.webp" width="1440" height="1350"
+        alt="" draggable="false" loading="lazy">
+      <div class="device-tabs" role="tablist" aria-label="设备">
+        <button class="device-tab" type="button" role="tab" id="phone-tab"
+          aria-selected="true" aria-controls="phone-panel" data-device="phone">
+          <span class="screen-reader">手机端</span>
+        </button>
+        <button class="device-tab" type="button" role="tab" id="desktop-tab"
+          aria-selected="false" aria-controls="desktop-panel" data-device="desktop" tabindex="-1">
+          <span class="screen-reader">电脑端</span>
+        </button>
+      </div>
+      <div id="phone-panel" class="live-phone" role="tabpanel" aria-labelledby="phone-tab">
+        <div class="phone-surface" id="phone-app" aria-busy="true"></div>
+      </div>
+      <div class="device-alternate" id="desktop-panel" role="tabpanel" aria-labelledby="desktop-tab" hidden>
+        <img class="desktop-background" src="assets/desktop-background.webp" width="1340" height="1088" alt="" draggable="false">
+        <div class="live-desktop" id="desktop-viewport">
+          <iframe id="desktop-app" title="ATA 电脑端演示日程" allow="microphone 'none'; camera 'none'" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <span class="desktop-indicator phone" aria-hidden="true"></span>
+        <span class="desktop-indicator desktop" aria-hidden="true"></span>
+      </div>
+      <div class="device-stage" id="device-gesture" aria-hidden="true"></div>
+      <button type="button" class="device-zoom" id="device-zoom" aria-expanded="false">放大体验</button>
+      <p class="device-load-error" id="device-load-error" role="status" hidden></p>
+    </section>
+
+    <img class="art" src="assets/art-06450.webp" width="1440" height="2550"
+      alt="手机和电脑的输入、日周月视图与关键交互" loading="lazy">
+    <img class="art" src="assets/art-09000.webp" width="1440" height="2550"
+      alt="桌面进度条、抽屉展开与 AI 协作的确认机制" loading="lazy">
+    <img class="art" src="assets/art-11550.webp" width="1440" height="2550"
+      alt="从自然表达、AI 整理到核对草稿和回到执行" loading="lazy">
+    <img class="art" src="assets/art-14100.webp" width="1440" height="2550"
+      alt="异常处理、单件和批量调整、意图映射表" loading="lazy">
+    <img class="art" src="assets/art-16650.webp" width="1440" height="600"
+      alt="" loading="lazy">
+    </div>
+  </main>
+  <script>
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+    const stage = document.getElementById('device-gesture');
+    let selected = 0;
+    let gesture = null;
+
+    function showDevice(index, focus = false) {
+      selected = index;
+      tabs.forEach((tab, tabIndex) => {
+        const active = tabIndex === index;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[tabIndex].hidden = !active;
+      });
+      window.dispatchEvent(new Event('ata-device-change'));
+      if (focus) tabs[index].focus({ preventScroll: true });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => showDevice(index));
+      tab.addEventListener('keydown', event => {
+        const targets = { ArrowRight: 1 - index, ArrowLeft: 1 - index, Home: 0, End: 1 };
+        if (!Object.hasOwn(targets, event.key)) return;
+        event.preventDefault();
+        showDevice(targets[event.key], true);
+      });
+    });
+
+    stage.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      stage.setPointerCapture(event.pointerId);
+      stage.setAttribute('data-dragging', '');
+    });
+
+    function endGesture(event) {
+      if (event.pointerId !== gesture?.id) return;
+      const dx = event.clientX - gesture.x;
+      const dy = event.clientY - gesture.y;
+      gesture = null;
+      stage.removeAttribute('data-dragging');
+      if (event.type !== 'pointerup' || Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      const next = dx < 0 ? 1 : 0;
+      if (next !== selected) showDevice(next);
+    }
+
+    stage.addEventListener('pointerup', endGesture);
+    stage.addEventListener('pointercancel', endGesture);
+    stage.addEventListener('lostpointercapture', endGesture);
+  </script>
+  <script src="../../core.js"></script>
+  <script src="rules/chat-constraints.js"></script>
+  <script src="../../help-retrieval.js"></script>
+  <script src="rules/chat-core.js"></script>
+  <script src="rules/chat-flow.js"></script>
+  <script src="devices.js"></script>
+</body>
+</html>

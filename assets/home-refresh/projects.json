@@ -1,0 +1,132 @@
+[
+  {
+    "id": "ata",
+    "href": "/ata",
+    "name": "ATA · 跨端 AI 日程工具",
+    "description": "从自然表达、AI 整理到草稿核对与执行，探索手机与网页之间的日程协作体验。",
+    "image": "assets/ata-case/cover.webp",
+    "tags": [
+      "跨端体验",
+      "AI 协作",
+      "真实交互"
+    ],
+    "category": "interaction"
+  },
+  {
+    "id": "shimmer",
+    "href": "/shimmer",
+    "name": "Shimmer 智能平台",
+    "description": "To B 围绕企业创作任务，实现Skill、素材与成果复用，呈现设计分析与可操作的首页原型。",
+    "image": "assets/shimmer-case/cover.webp",
+    "tags": [
+      "企业产品",
+      "AI 创作",
+      "交互原型"
+    ],
+    "category": "interaction"
+  },
+  {
+    "id": "pictalkoo",
+    "href": "/pictalkoo",
+    "name": "PicTalkoo",
+    "description": "把儿童的想象，连接到真实的创作。从需求、品牌与交互，到 iOS 前端原型和测试迭代。",
+    "image": "assets/parts/pictalkoo-cover-web.webp",
+    "tags": [
+      "产品定义",
+      "交互系统",
+      "测试迭代"
+    ],
+    "category": "interaction"
+  },
+  {
+    "id": "yingzao",
+    "href": "/yingzao",
+    "name": "营造集",
+    "description": "把古画里的建筑与文化信息，转译成 AI 识图、二维注释和三维探索体验。",
+    "image": "assets/projects/yingzao/page-01.webp",
+    "tags": [
+      "AI 识图",
+      "信息架构",
+      "3D 交互"
+    ],
+    "category": "interaction"
+  },
+  {
+    "id": "shihai",
+    "href": "/shihai",
+    "name": "石海源缘",
+    "description": "以 AR、GPS 与自适应故事线，把平潭石海的宗祠、古建与海岸变成可行走的叙事。",
+    "image": "assets/projects/shihai/page-01.webp",
+    "tags": [
+      "服务设计",
+      "空间叙事",
+      "移动 UX"
+    ],
+    "category": "interaction"
+  },
+  {
+    "id": "algorithm",
+    "href": "/algorithm",
+    "name": "算法·喜好",
+    "description": "把对算法的疑问，做成一次交互实验，在生成、搭建、评估与纠错中检验想法。",
+    "image": "assets/parts/algorithm-portrait.webp",
+    "tags": [
+      "AI 原型",
+      "游戏交互",
+      "评估"
+    ],
+    "category": "interaction"
+  },
+  {
+    "id": "junma",
+    "href": "/junma",
+    "name": "骏马无缰",
+    "description": "将年俗祝福、传统年画和年轻收藏文化收进一组盲盒、包装与品牌系统。",
+    "image": "assets/projects/junma/page-1.webp",
+    "tags": [
+      "IP 角色",
+      "包装",
+      "品牌规范"
+    ],
+    "category": "visual"
+  },
+  {
+    "id": "yunhe",
+    "href": "/yunhe",
+    "name": "蕴和礼 · 大运河礼遇",
+    "description": "从通州千荷泻露桥取形，把运河水脉与荷叶纹样融入艺术香插和城市礼盒。",
+    "image": "assets/yunhe-case/cover.webp",
+    "tags": [
+      "城市文创",
+      "产品设计",
+      "礼盒包装"
+    ],
+    "category": "visual"
+  },
+  {
+    "id": "nanyunhe",
+    "href": "/nanyunhe",
+    "name": "南运河 · 滨水景观带改造",
+    "description": "从场地分析、空间组织到实景渲染，探索沈阳市南运河沿岸的公共空间。",
+    "image": "/_fast/c980b8bb53a467cc6ed1f146.webp",
+    "tags": [
+      "景观设计",
+      "公共空间",
+      "空间渲染"
+    ],
+    "category": "drawing"
+  },
+  {
+    "id": "suxie",
+    "href": "/suxie",
+    "name": "手工模块与手绘",
+    "description": "把建筑、器物和人在空间中的关系，放慢成手工模型与线性手绘。",
+    "image": "assets/projects/suxie/page-1.webp",
+    "tags": [
+      "空间观察",
+      "结构表达",
+      "建筑速写"
+    ],
+    "category": "drawing"
+  }
+]

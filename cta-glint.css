@@ -1,0 +1,29 @@
+/* Theme-colored light travels around the button border once every four seconds. */
+@property --cta-orbit-angle {
+ syntax: '<angle>';
+ inherits: false;
+ initial-value: 0deg;
+}
+.cta-glint { isolation: isolate; overflow: hidden; --cta-light: 206, 254, 255; --cta-light-strength: 1; }
+.cta-glint-relative { position: relative; }
+.home-pill-secondary.cta-glint { --cta-light: 124, 155, 158; --cta-light-strength: .85; }
+.send-button.cta-glint { --cta-light: 183, 251, 255; }
+.cta-glint > .cta-glint-band {
+ position: absolute; inset: 0; z-index: 1; padding: 1.5px; border-radius: inherit;
+ pointer-events: none;
+ background: conic-gradient(from var(--cta-orbit-angle), transparent 0deg 265deg, rgba(var(--cta-light), .08) 295deg, rgba(var(--cta-light), .35) 325deg, rgba(var(--cta-light), var(--cta-light-strength)) 350deg, transparent 360deg);
+ -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+ -webkit-mask-composite: xor;
+ mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+ mask-composite: exclude;
+ animation: cta-border-orbit 4s linear infinite;
+ animation-play-state: paused;
+}
+.cta-glint[data-glint-visible="true"] > .cta-glint-band { animation-play-state: running; }
+@keyframes cta-border-orbit {
+ from { --cta-orbit-angle: 0deg; }
+ to { --cta-orbit-angle: 360deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .cta-glint > .cta-glint-band { animation: none; opacity: 0; }
+}
