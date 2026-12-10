@@ -29,4 +29,62 @@
 
 .shihai-scene [data-node-id="2652:21974"]{font-family:ShihaiBrush,serif;white-space:nowrap;width:auto}
 .shihai-scene [data-node-id="2652:21971"]{box-shadow:none;filter:drop-shadow(-17px 0 11.4px #0004)}
-.shihai-scene [data-node-id="2652:21297"]>div>div{box-shadow:none}
+
+/* Keep the Figma text anchors while laying out the labels around their centers. */
+#architecture [class*="STZhongsong:Regular"] > p,
+#journey [class*="STZhongsong:Regular"] > p {
+  position: relative;
+  left: 50%;
+  width: max-content;
+  align-self: flex-start;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Keep hairline drawings above the colored panels and artwork on the journey map. */
+#journey .shihai-journey-gridline {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Figma casts these shadows from the visible artwork, including on cropped images. */
+.shihai-scene :is(
+  [data-node-id="2652:21580"],
+  [data-node-id="2652:21587"],
+  [data-node-id="2652:21588"],
+  [data-node-id="2652:21524"],
+  [data-node-id="2652:21525"],
+  [data-node-id="2652:21526"]
+),
+.shihai-scene :is(
+  [data-node-id="2652:21240"],
+  [data-node-id="2652:21247"],
+  [data-node-id="2652:21248"],
+  [data-node-id="2652:21259"],
+  [data-node-id="2652:21276"],
+  [data-node-id="2652:21280"],
+  [data-node-id="2652:21282"],
+  [data-node-id="2652:21297"]
+) > div > div {
+  box-shadow: none;
+  filter: drop-shadow(var(--shihai-art-shadow));
+}
+
+/* The shadow is defined in each artwork's local coordinates, before rotation. */
+#background :is([data-node-id="2652:21580"], [data-node-id="2652:21587"]) {
+  --shihai-art-shadow: 0 2.37px 1.18px #0004;
+}
+#background [data-node-id="2652:21588"] { --shihai-art-shadow: 4.14px 2.37px 1.18px #00000063; }
+#route [data-node-id="2652:21240"] { --shihai-art-shadow: 12.11px 3.73px 1.86px #0004; }
+#route [data-node-id="2652:21247"] { --shihai-art-shadow: -14.91px 20.50px 2.70px #0000008c; }
+#route [data-node-id="2652:21248"] { --shihai-art-shadow: -6.52px 10.25px 4.33px #0000008c; }
+#route :is([data-node-id="2652:21259"], [data-node-id="2652:21297"]) {
+  --shihai-art-shadow: 10.25px 3.73px 1.86px #0004;
+}
+#route [data-node-id="2652:21276"] { --shihai-art-shadow: 13.36px -5.01px 4.84px #0004; }
+#route [data-node-id="2652:21280"] { --shihai-art-shadow: 7.51px 3.34px 1.67px #0004; }
+#route [data-node-id="2652:21282"] { --shihai-art-shadow: -14.91px 3.73px 1.86px #0000005c; }
+#recognition [data-node-id="2652:21524"] { --shihai-art-shadow: -14.60px 8.76px 3.21px #0004; }
+#recognition [data-node-id="2652:21525"] { --shihai-art-shadow: -15.58px 13.63px 3.80px #0000004d; }
+#recognition [data-node-id="2652:21526"] { --shihai-art-shadow: -11.68px 7.79px 2.92px #00000059; }
