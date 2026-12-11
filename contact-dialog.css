@@ -22,6 +22,7 @@
   margin-bottom: 16px;
 }
 .contact-dialog-header h2 { margin: 0; font: 500 24px/1.4 'Source Han Sans CN', 'Noto Sans SC', 'PingFang SC', sans-serif; }
+.contact-dialog-header h2:focus { outline: none; }
 .contact-dialog p { margin: 0; }
 .contact-dialog a { color: inherit; }
 .contact-dialog svg {

@@ -3,9 +3,9 @@
   const template = document.createElement('template');
   template.innerHTML = `<dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-title">
     <div class="contact-dialog-header">
-      <h2 id="contact-title">通讯联系</h2>
+      <h2 id="contact-title" tabindex="-1" autofocus>通讯联系</h2>
       <form method="dialog">
-        <button class="contact-icon-button" type="submit" aria-label="关闭通讯联系" autofocus>
+        <button class="contact-icon-button" type="submit" aria-label="关闭通讯联系">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
         </button>
       </form>

@@ -69,6 +69,31 @@ html:has(.about-page) { scroll-padding-top: 84px; }
 .about-honors li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px 24px; padding-block: 13px; border-bottom: 1px solid var(--about-line); }
 .about-honors li:first-child { padding-top: 0; }
 .about-honors li:last-child { padding-bottom: 0; border-bottom: 0; }
+.about-honors .about-honor-project { display: block; padding-block: 0; }
+.about-honor-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: clamp(8px, 2vw, 16px);
+  min-height: 44px;
+  padding-block: 13px;
+  color: inherit;
+}
+.about-honor-project:first-child .about-honor-link { padding-top: 0; }
+.about-honor-link:is(:hover, :focus-visible) { color: var(--ink); }
+.about-honor-link:focus-visible { outline: 2px solid #347c68; outline-offset: -2px; }
+.about-honor-arrow {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.about-honor-link:is(:hover, :focus-visible) .about-honor-arrow { opacity: 1; }
+@media (hover: none) { .about-honor-arrow { opacity: 1; } }
 .about-page .site-footer { height: auto; padding-top: 80px; }
 .about-page .site-footer .contact-link { border-color: var(--about-line); }
 .about-page .site-footer .footer-bottom { margin-top: 0; color: #53676a; }
