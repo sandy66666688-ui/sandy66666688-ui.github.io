@@ -474,3 +474,20 @@ html:has(:is(.home-page, .about-page)) {background:#f8fafa;}
   transform:translate(var(--card-x),var(--card-y)) rotate(var(--angle));
  }
 }
+
+/* Nanwang joins the seven-card fan after PicTalkoo. */
+.centered-hero h1[data-project="nanwang"] {
+  left: 50%;
+  color: #07558e;
+  letter-spacing: -.025em;
+}
+.centered-hero h1[data-project="nanwang"] .hero-project-name-text {
+  font: 700 1em/1.32 'Source Han Sans CN', sans-serif;
+}
+.centered-hero h1[data-project="nanwang"] .hero-project-purpose {
+  color: #087fc4;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .centered-hero h1[data-project="nanwang"] { top: 56px; flex-direction: column; gap: 2px; }
+}
