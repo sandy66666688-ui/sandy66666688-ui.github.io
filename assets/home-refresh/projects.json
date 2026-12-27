@@ -39,6 +39,19 @@
     "category": "interaction"
   },
   {
+    "id": "nanwang",
+    "href": "/nanwang",
+    "name": "南网电力气象日报",
+    "description": "把巡线、抢险和天气提醒画成 17 个场景与动作，让南网小人讲述一线电网员工的日常。",
+    "image": "assets/nanwang/cover.webp",
+    "tags": [
+      "IP 形象设计",
+      "角色三视图",
+      "场景延展"
+    ],
+    "category": "visual"
+  },
+  {
     "id": "yingzao",
     "href": "/yingzao",
     "name": "营造集",
