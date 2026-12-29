@@ -15,6 +15,20 @@
   <script defer src="navigation-feedback.js"></script>
   <script defer src="about-contact.js"></script>
   <script defer src="nanwang.js"></script>
+<script data-portfolio-cache>
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', async () => {
+      try {
+        const firstLoad = !navigator.serviceWorker.controller;
+        await navigator.serviceWorker.register('/portfolio-sw.js');
+        if (!firstLoad) return;
+        const { active } = await navigator.serviceWorker.ready;
+        const urls = [location.origin + location.pathname, ...performance.getEntriesByType('resource').map(r => r.name)];
+        active.postMessage({type: 'portfolio-visited', urls});
+      } catch { /* Continue normally when storage is unavailable. */ }
+    }, {once: true});
+  }
+</script>
 </head>
 <body id="top">
   <a class="skip-link" href="#main">跳至正文</a>
@@ -47,7 +61,7 @@
         <div data-node="3446:123" class="abs left top" style="height:calc(72.479 * var(--u)); width:calc(497 * var(--u))">
           <div data-node="3446:124" class="abs" style="height:calc(20.83 * var(--u)); left:calc(237.26 * var(--u)); top:calc(16.27 * var(--u)); width:calc(22.483 * var(--u))">
             <div class="abs fill clip">
-              <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%">
+              <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></noscript>
             </div>
           </div>
           <p data-node="3446:125" class="abs latin bold" style="left:calc(185.64 * var(--u)); font-size:calc(7.396 * var(--u)); top:calc(43.78 * var(--u)); letter-spacing:calc(0.1479 * var(--u))">NANWANG · CHARACTER DESIGN</p>
@@ -153,7 +167,7 @@
           </div>
           <div data-node="3446:154" class="abs ink" style="height:calc(155.898 * var(--u)); left:calc(32.78 * var(--u)); top:calc(-1.03 * var(--u)); width:calc(88.273 * var(--u))">
             <div class="abs fill clip">
-              <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:207.62%; left:-16.67%; top:-105.63%; width:366.67%">
+              <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:207.62%; left:-16.67%; top:-105.63%; width:366.67%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:207.62%; left:-16.67%; top:-105.63%; width:366.67%"></noscript>
             </div>
           </div>
           <div data-node="3446:155" class="abs" style="background:#195487; height:calc(3.536 * var(--u)); left:calc(83.89 * var(--u)); border-radius:calc(0.46 * var(--u)); top:calc(89.05 * var(--u)); width:calc(9.55 * var(--u))">
@@ -189,7 +203,7 @@
         <div data-node="3447:201" class="abs" style="height:calc(188.72 * var(--u)); left:calc(118.76 * var(--u)); top:calc(40.94 * var(--u)); width:calc(154.496 * var(--u))">
           <div data-node="3447:202" class="abs left top" style="height:calc(188.72 * var(--u)); width:calc(154.496 * var(--u))">
             <div class="abs fill clip">
-              <img src="assets/nanwang/smile.webp" alt="身穿蓝色工装、戴着安全帽的南网小人" loading="lazy" class="abs" style="height:181.76%; left:-27.85%; top:-56.48%; width:156.96%">
+              <template data-art><img src="assets/nanwang/smile.webp" alt="身穿蓝色工装、戴着安全帽的南网小人" class="abs" style="height:181.76%; left:-27.85%; top:-56.48%; width:156.96%"></template><noscript><img src="assets/nanwang/smile.webp" alt="身穿蓝色工装、戴着安全帽的南网小人" loading="lazy" class="abs" style="height:181.76%; left:-27.85%; top:-56.48%; width:156.96%"></noscript>
             </div>
           </div>
           <div data-node="3447:203" class="abs row middle center" style="height:calc(4.775 * var(--u)); left:calc(77.22 * var(--u)); top:calc(103.65 * var(--u)); width:calc(12.598 * var(--u))">
@@ -234,7 +248,7 @@
           <div data-node="3447:188" class="abs left top" style="height:calc(36.493 * var(--u)); width:calc(393 * var(--u))">
             <div data-node="3447:191" class="abs" style="height:calc(18.012 * var(--u)); left:calc(13.44 * var(--u)); top:calc(10.76 * var(--u)); width:calc(19.442 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%">
+                <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></noscript>
               </div>
             </div>
             <p data-node="3447:192" class="abs black" style="left:calc(37.19 * var(--u)); font-size:calc(7.72 * var(--u)); top:calc(11.23 * var(--u))">南网</p>
@@ -330,7 +344,7 @@
         <div data-node="3433:116" class="abs left top" style="height:calc(51 * var(--u)); width:calc(468 * var(--u))">
           <div data-node="3433:119" class="abs" style="height:calc(21.45 * var(--u)); left:calc(16 * var(--u)); top:calc(12.81 * var(--u)); width:calc(23.152 * var(--u))">
             <div class="abs fill clip">
-              <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%">
+              <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></noscript>
             </div>
           </div>
           <p data-node="3433:120" class="abs black" style="left:calc(44.29 * var(--u)); font-size:calc(9.193 * var(--u)); top:calc(13.37 * var(--u))">南网</p>
@@ -374,7 +388,7 @@
             <div data-node="3433:143" class="rel" style="height:calc(103.071 * var(--u)); width:calc(100.286 * var(--u))">
               <div data-node="3427:117" class="abs" style="height:calc(84.686 * var(--u)); left:calc(26.15 * var(--u)); top:calc(2.51 * var(--u)); width:calc(47.989 * var(--u))">
                 <div class="abs fill clip">
-                  <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:209%; left:-16.76%; top:-1.67%; width:368.82%">
+                  <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:209%; left:-16.76%; top:-1.67%; width:368.82%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:209%; left:-16.76%; top:-1.67%; width:368.82%"></noscript>
                 </div>
               </div>
               <div data-node="3433:144" class="abs row middle center" style="background:#eaf0f4; height:calc(8.914 * var(--u)); left:calc(34.82 * var(--u)); border-radius:calc(4.457 * var(--u)); top:calc(93.04 * var(--u)); width:calc(30.643 * var(--u))">
@@ -384,7 +398,7 @@
             <div data-node="3433:146" class="rel" style="height:calc(103.071 * var(--u)); width:calc(100.286 * var(--u))">
               <div data-node="3433:147" class="abs" style="height:calc(84.686 * var(--u)); left:calc(26.34 * var(--u)); top:calc(2.51 * var(--u)); width:calc(47.6 * var(--u))">
                 <div class="abs fill clip">
-                  <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:210.4%; left:-137.31%; top:-2.35%; width:374.33%">
+                  <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:210.4%; left:-137.31%; top:-2.35%; width:374.33%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:210.4%; left:-137.31%; top:-2.35%; width:374.33%"></noscript>
                 </div>
               </div>
               <div data-node="3433:148" class="abs row middle center" style="background:#eaf0f4; height:calc(2.483 * var(--u)); left:calc(34.82 * var(--u)); border-radius:calc(1.242 * var(--u)); top:calc(93.04 * var(--u)); width:calc(8.536 * var(--u))">
@@ -394,7 +408,7 @@
             <div data-node="3433:150" class="rel" style="height:calc(103.071 * var(--u)); width:calc(100.286 * var(--u))">
               <div data-node="3433:151" class="abs" style="height:calc(84.686 * var(--u)); left:calc(25.72 * var(--u)); top:calc(2.51 * var(--u)); width:calc(48.835 * var(--u))">
                 <div class="abs fill clip">
-                  <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:209%; left:-246.53%; top:-1.67%; width:362.43%">
+                  <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:209%; left:-246.53%; top:-1.67%; width:362.43%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:209%; left:-246.53%; top:-1.67%; width:362.43%"></noscript>
                 </div>
               </div>
               <div data-node="3433:152" class="abs row middle center" style="background:#eaf0f4; height:calc(2.483 * var(--u)); left:calc(34.82 * var(--u)); border-radius:calc(1.242 * var(--u)); top:calc(93.04 * var(--u)); width:calc(8.536 * var(--u))">
@@ -436,7 +450,7 @@
             <div data-node="3433:170" class="rel" style="height:calc(103.071 * var(--u)); width:calc(100.286 * var(--u))">
               <div data-node="3433:171" class="abs" style="height:calc(84.686 * var(--u)); left:calc(26.17 * var(--u)); top:calc(2.51 * var(--u)); width:calc(47.951 * var(--u))">
                 <div class="abs fill clip">
-                  <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:207.62%; left:-16.67%; top:-105.63%; width:366.67%">
+                  <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:207.62%; left:-16.67%; top:-105.63%; width:366.67%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:207.62%; left:-16.67%; top:-105.63%; width:366.67%"></noscript>
                 </div>
               </div>
               <div data-node="3433:172" class="abs row middle center" style="background:#eaf0f4; height:calc(2.483 * var(--u)); left:calc(34.82 * var(--u)); border-radius:calc(1.242 * var(--u)); top:calc(93.04 * var(--u)); width:calc(8.536 * var(--u))">
@@ -446,7 +460,7 @@
             <div data-node="3433:174" class="rel" style="height:calc(103.071 * var(--u)); width:calc(100.286 * var(--u))">
               <div data-node="3433:175" class="abs" style="height:calc(84.686 * var(--u)); left:calc(26.39 * var(--u)); top:calc(2.51 * var(--u)); width:calc(47.503 * var(--u))">
                 <div class="abs fill clip">
-                  <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:209.35%; left:-136.31%; top:-107.35%; width:373.21%">
+                  <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:209.35%; left:-136.31%; top:-107.35%; width:373.21%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:209.35%; left:-136.31%; top:-107.35%; width:373.21%"></noscript>
                 </div>
               </div>
               <div data-node="3433:176" class="abs row middle center" style="background:#eaf0f4; height:calc(2.483 * var(--u)); left:calc(34.82 * var(--u)); border-radius:calc(1.242 * var(--u)); top:calc(93.04 * var(--u)); width:calc(8.536 * var(--u))">
@@ -456,7 +470,7 @@
             <div data-node="3433:178" class="rel" style="height:calc(103.071 * var(--u)); width:calc(100.286 * var(--u))">
               <div data-node="3433:179" class="abs" style="height:calc(84.686 * var(--u)); left:calc(25.68 * var(--u)); top:calc(2.51 * var(--u)); width:calc(48.933 * var(--u))">
                 <div class="abs fill clip">
-                  <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:207.62%; left:-244.41%; top:-105.63%; width:359.31%">
+                  <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:207.62%; left:-244.41%; top:-105.63%; width:359.31%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:207.62%; left:-244.41%; top:-105.63%; width:359.31%"></noscript>
                 </div>
               </div>
               <div data-node="3433:180" class="abs row middle center" style="background:#eaf0f4; height:calc(2.483 * var(--u)); left:calc(34.82 * var(--u)); border-radius:calc(1.242 * var(--u)); top:calc(93.04 * var(--u)); width:calc(8.536 * var(--u))">
@@ -474,7 +488,7 @@
         <div data-node="3461:146" class="abs left top" style="height:calc(41.471 * var(--u)); width:calc(490.642 * var(--u))">
           <div data-node="3461:147" class="abs" style="height:calc(22.196 * var(--u)); left:calc(15.48 * var(--u)); border-radius:calc(10.806 * var(--u)); top:calc(9.64 * var(--u)); width:calc(23.948 * var(--u))">
             <div class="abs fill clip" style="border-radius:calc(10.806 * var(--u))">
-              <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%">
+              <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></noscript>
             </div>
           </div>
           <p data-node="3461:148" class="abs black white" style="left:calc(44.1 * var(--u)); font-size:calc(9.346 * var(--u)); top:calc(10.22 * var(--u))">南网</p>
@@ -489,21 +503,21 @@
           <div data-node="3467:160" class="abs group" style="left:calc(10 * var(--u)); top:calc(77 * var(--u))">
             <div data-node="3461:156" class="mask abs" style="mask-image:url(assets/nanwang/wave-mask.svg); height:calc(211.388 * var(--u)); left:calc(10 * var(--u)); mask-size:calc(148.977 * var(--u)) calc(198.454 * var(--u)); top:calc(77 * var(--u)); width:calc(148.977 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/wave.webp" alt="" loading="lazy" class="abs" style="height:124.13%; left:-25.03%; top:-13.16%; width:150.32%">
+                <template data-art><img src="assets/nanwang/wave.webp" alt="" class="abs" style="height:124.13%; left:-25.03%; top:-13.16%; width:150.32%"></template><noscript><img src="assets/nanwang/wave.webp" alt="" loading="lazy" class="abs" style="height:124.13%; left:-25.03%; top:-13.16%; width:150.32%"></noscript>
               </div>
             </div>
           </div>
           <div data-node="3467:163" class="abs group" style="left:calc(291 * var(--u)); top:calc(38 * var(--u))">
             <div data-node="3461:157" class="mask abs" style="mask-image:url(assets/nanwang/umbrella-mask.svg); height:calc(238.248 * var(--u)); left:calc(291 * var(--u)); mask-size:calc(221.123 * var(--u)) calc(237.107 * var(--u)); top:calc(38 * var(--u)); width:calc(221.123 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/umbrella.webp" alt="手撑雨伞的南网小人" loading="lazy" class="abs" style="height:221.19%; left:-44.57%; top:-60.47%; width:168.48%">
+                <template data-art><img src="assets/nanwang/umbrella.webp" alt="手撑雨伞的南网小人" class="abs" style="height:221.19%; left:-44.57%; top:-60.47%; width:168.48%"></template><noscript><img src="assets/nanwang/umbrella.webp" alt="手撑雨伞的南网小人" loading="lazy" class="abs" style="height:221.19%; left:-44.57%; top:-60.47%; width:168.48%"></noscript>
               </div>
             </div>
           </div>
           <div data-node="3467:166" class="abs group" style="left:calc(126.42 * var(--u)); top:calc(54.04 * var(--u))">
             <div data-node="3461:158" class="mask abs" style="mask-image:url(assets/nanwang/cheer-mask.svg); height:calc(242.758 * var(--u)); left:calc(126.42 * var(--u)); mask-size:calc(190.553 * var(--u)) calc(228.136 * var(--u)); top:calc(54.04 * var(--u)); width:calc(190.554 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/cheer.webp" alt="" loading="lazy" class="abs" style="height:178.34%; left:-30.89%; top:-34.06%; width:160.62%">
+                <template data-art><img src="assets/nanwang/cheer.webp" alt="" class="abs" style="height:178.34%; left:-30.89%; top:-34.06%; width:160.62%"></template><noscript><img src="assets/nanwang/cheer.webp" alt="" loading="lazy" class="abs" style="height:178.34%; left:-30.89%; top:-34.06%; width:160.62%"></noscript>
               </div>
             </div>
           </div>
@@ -535,7 +549,7 @@
       <div data-node="3461:160" class="abs" style="height:calc(43.868 * var(--u)); left:calc(24 * var(--u)); top:calc(15 * var(--u)); width:calc(519 * var(--u))">
         <div data-node="3461:161" class="abs" style="height:calc(23.479 * var(--u)); left:calc(16.37 * var(--u)); top:calc(10.19 * var(--u)); width:calc(25.332 * var(--u))">
           <div class="abs fill clip">
-            <img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%">
+            <template data-art><img src="assets/nanwang/character-views.webp" alt="" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></template><noscript><img src="assets/nanwang/character-views.webp" alt="" loading="lazy" class="abs" style="height:398.1%; left:-16.76%; top:-2.54%; width:368.82%"></noscript>
           </div>
         </div>
         <p data-node="3461:162" class="abs black" style="left:calc(46.65 * var(--u)); font-size:calc(9.886 * var(--u)); top:calc(10.81 * var(--u))">南网</p>
@@ -553,14 +567,14 @@
           <div data-node="3461:174" class="rel" style="height:calc(100.714 * var(--u)); width:calc(90.952 * var(--u))">
             <div data-node="3461:175" class="abs" style="height:calc(83.953 * var(--u)); left:calc(18.19 * var(--u)); top:calc(-1.08 * var(--u)); width:calc(54.566 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/cold.webp" alt="" loading="lazy" class="abs" style="height:123.31%; left:-25.71%; top:-13.28%; width:151.83%">
+                <template data-art><img src="assets/nanwang/cold.webp" alt="" class="abs" style="height:123.31%; left:-25.71%; top:-13.28%; width:151.83%"></template><noscript><img src="assets/nanwang/cold.webp" alt="" loading="lazy" class="abs" style="height:123.31%; left:-25.71%; top:-13.28%; width:151.83%"></noscript>
               </div>
             </div>
           </div>
           <div data-node="3461:178" class="rel" style="height:calc(100 * var(--u)); width:calc(109 * var(--u))">
             <div data-node="3461:179" class="abs" style="height:calc(92.537 * var(--u)); left:calc(4.84 * var(--u)); top:calc(-1.06 * var(--u)); width:calc(99.025 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/ice.webp" alt="" loading="lazy" class="abs" style="height:105.08%; left:-3.6%; top:-2.28%; width:107.45%">
+                <template data-art><img src="assets/nanwang/ice.webp" alt="" class="abs" style="height:105.08%; left:-3.6%; top:-2.28%; width:107.45%"></template><noscript><img src="assets/nanwang/ice.webp" alt="" loading="lazy" class="abs" style="height:105.08%; left:-3.6%; top:-2.28%; width:107.45%"></noscript>
               </div>
             </div>
             <div data-node="3461:180" class="abs" style="height:calc(7.837 * var(--u)); left:calc(38.05 * var(--u)); top:calc(99.28 * var(--u)); width:calc(32.329 * var(--u))">
@@ -570,7 +584,7 @@
           <div data-node="3461:182" class="rel" style="height:calc(100.714 * var(--u)); width:calc(90.952 * var(--u))">
             <div data-node="3461:183" class="abs" style="height:calc(83.982 * var(--u)); left:calc(15.88 * var(--u)); top:calc(-1.1 * var(--u)); width:calc(59.187 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/wave.webp" alt="" loading="lazy" class="abs" style="height:124.13%; left:-25.03%; top:-13.16%; width:150.32%">
+                <template data-art><img src="assets/nanwang/wave.webp" alt="" class="abs" style="height:124.13%; left:-25.03%; top:-13.16%; width:150.32%"></template><noscript><img src="assets/nanwang/wave.webp" alt="" loading="lazy" class="abs" style="height:124.13%; left:-25.03%; top:-13.16%; width:150.32%"></noscript>
               </div>
             </div>
           </div>
@@ -589,7 +603,7 @@
           <div data-node="3461:191" class="rel" style="height:calc(100.714 * var(--u)); width:calc(90.952 * var(--u))">
             <div data-node="3461:192" class="abs" style="height:calc(83.639 * var(--u)); left:calc(12.65 * var(--u)); top:calc(-0.93 * var(--u)); width:calc(65.653 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/cheer.webp" alt="" loading="lazy" class="abs" style="height:178.34%; left:-30.89%; top:-34.06%; width:160.62%">
+                <template data-art><img src="assets/nanwang/cheer.webp" alt="" class="abs" style="height:178.34%; left:-30.89%; top:-34.06%; width:160.62%"></template><noscript><img src="assets/nanwang/cheer.webp" alt="" loading="lazy" class="abs" style="height:178.34%; left:-30.89%; top:-34.06%; width:160.62%"></noscript>
               </div>
             </div>
             <div data-node="3461:193" class="abs" style="height:calc(4.847 * var(--u)); left:calc(30 * var(--u)); top:calc(91.36 * var(--u)); width:calc(25.51 * var(--u))">
@@ -599,7 +613,7 @@
           <div data-node="3461:195" class="rel" style="height:calc(100.714 * var(--u)); width:calc(90.952 * var(--u))">
             <div data-node="3461:196" class="abs" style="height:calc(83.76 * var(--u)); left:calc(14.6 * var(--u)); top:calc(-0.99 * var(--u)); width:calc(61.755 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/warning.webp" alt="" loading="lazy" class="abs" style="height:228.68%; left:-59.68%; top:-76.4%; width:219.27%">
+                <template data-art><img src="assets/nanwang/warning.webp" alt="" class="abs" style="height:228.68%; left:-59.68%; top:-76.4%; width:219.27%"></template><noscript><img src="assets/nanwang/warning.webp" alt="" loading="lazy" class="abs" style="height:228.68%; left:-59.68%; top:-76.4%; width:219.27%"></noscript>
               </div>
             </div>
             <div data-node="3461:197" class="abs" style="height:calc(4.847 * var(--u)); left:calc(32.05 * var(--u)); top:calc(91.36 * var(--u)); width:calc(25.51 * var(--u))">
@@ -609,7 +623,7 @@
           <div data-node="3461:199" class="rel" style="height:calc(100.714 * var(--u)); width:calc(90.952 * var(--u))">
             <div data-node="3461:200" class="abs" style="height:calc(70.599 * var(--u)); left:calc(4.29 * var(--u)); top:calc(12.07 * var(--u)); width:calc(82.197 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/chalkboard.webp" alt="" loading="lazy" class="abs" style="height:172.55%; left:-4.77%; top:-47.57%; width:104.77%">
+                <template data-art><img src="assets/nanwang/chalkboard.webp" alt="" class="abs" style="height:172.55%; left:-4.77%; top:-47.57%; width:104.77%"></template><noscript><img src="assets/nanwang/chalkboard.webp" alt="" loading="lazy" class="abs" style="height:172.55%; left:-4.77%; top:-47.57%; width:104.77%"></noscript>
               </div>
             </div>
             <div data-node="3461:201" class="abs" style="height:calc(8 * var(--u)); left:calc(32.1 * var(--u)); top:calc(91.36 * var(--u)); width:calc(25 * var(--u))">
@@ -624,15 +638,15 @@
     <section class="panel" id="nw-work" aria-label="特殊场景作业" style="aspect-ratio:563/320">
       <div data-node="3471:12856" class="abs row middle" style="gap:calc(32 * var(--u)); left:calc(119 * var(--u)); top:calc(50 * var(--u))">
         <div data-node="3408:12806" class="rel" style="height:calc(103.851 * var(--u)); width:calc(94.906 * var(--u))">
-          <img src="assets/nanwang/thermometer.webp" alt="" loading="lazy" class="abs fill cover full">
+          <template data-art><img src="assets/nanwang/thermometer.webp" alt="" class="abs fill cover full"></template><noscript><img src="assets/nanwang/thermometer.webp" alt="" loading="lazy" class="abs fill cover full"></noscript>
         </div>
         <div data-node="3408:12807" class="rel" style="height:calc(103.851 * var(--u)); width:calc(94.906 * var(--u))">
-          <img src="assets/nanwang/pole.webp" alt="" loading="lazy" class="abs fill cover full">
+          <template data-art><img src="assets/nanwang/pole.webp" alt="" class="abs fill cover full"></template><noscript><img src="assets/nanwang/pole.webp" alt="" loading="lazy" class="abs fill cover full"></noscript>
         </div>
         <div data-node="3408:12803" class="row middle center rel">
           <div class="flip">
             <div class="rel" style="height:calc(103.851 * var(--u)); width:calc(94.906 * var(--u))">
-              <img src="assets/nanwang/mountain.webp" alt="" loading="lazy" class="abs fill cover full">
+              <template data-art><img src="assets/nanwang/mountain.webp" alt="" class="abs fill cover full"></template><noscript><img src="assets/nanwang/mountain.webp" alt="" loading="lazy" class="abs fill cover full"></noscript>
             </div>
           </div>
         </div>
@@ -663,14 +677,14 @@
       <div data-node="3461:205" class="abs" style="background:#087fc4; height:calc(9.522 * var(--u)); left:calc(69 * var(--u)); border-radius:calc(1.587 * var(--u)); top:calc(34.59 * var(--u)); width:calc(3.174 * var(--u))"></div>
       <div data-node="3471:12855" class="abs row middle" style="gap:calc(30 * var(--u)); height:calc(108.952 * var(--u)); left:calc(120 * var(--u)); top:calc(181 * var(--u)); width:calc(323 * var(--u))">
         <div data-node="3408:12808" class="rel" style="height:calc(103.825 * var(--u)); width:calc(94.883 * var(--u))">
-          <img src="assets/nanwang/sandstorm.webp" alt="" loading="lazy" class="abs fill cover full">
+          <template data-art><img src="assets/nanwang/sandstorm.webp" alt="" class="abs fill cover full"></template><noscript><img src="assets/nanwang/sandstorm.webp" alt="" loading="lazy" class="abs fill cover full"></noscript>
         </div>
         <div data-node="3408:12805" class="rel" style="height:calc(103.825 * var(--u)); width:calc(94.883 * var(--u))">
-          <img src="assets/nanwang/typhoon.webp" alt="" loading="lazy" class="abs fill cover full">
+          <template data-art><img src="assets/nanwang/typhoon.webp" alt="" class="abs fill cover full"></template><noscript><img src="assets/nanwang/typhoon.webp" alt="" loading="lazy" class="abs fill cover full"></noscript>
         </div>
         <div data-node="3439:14321" class="rel" style="width:calc(97 * var(--u)); height:calc(97 * var(--u))">
           <div class="abs fill clip">
-            <img src="assets/nanwang/heat.webp" alt="" loading="lazy" class="abs wide" style="height:141.45%; left:-0.42%; top:-20.73%">
+            <template data-art><img src="assets/nanwang/heat.webp" alt="" class="abs wide" style="height:141.45%; left:-0.42%; top:-20.73%"></template><noscript><img src="assets/nanwang/heat.webp" alt="" loading="lazy" class="abs wide" style="height:141.45%; left:-0.42%; top:-20.73%"></noscript>
           </div>
         </div>
       </div>
@@ -681,7 +695,7 @@
           <div data-node="3461:237" class="abs left top" style="height:calc(100.714 * var(--u)); width:calc(112.143 * var(--u))">
             <div data-node="3461:238" class="abs" style="height:calc(81.059 * var(--u)); left:calc(18.52 * var(--u)); top:calc(1.61 * var(--u)); width:calc(75.099 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/landslide.webp" alt="" loading="lazy" class="abs" style="height:149.09%; left:-13.3%; top:-27.75%; width:113.76%">
+                <template data-art><img src="assets/nanwang/landslide.webp" alt="" class="abs" style="height:149.09%; left:-13.3%; top:-27.75%; width:113.76%"></template><noscript><img src="assets/nanwang/landslide.webp" alt="" loading="lazy" class="abs" style="height:149.09%; left:-13.3%; top:-27.75%; width:113.76%"></noscript>
               </div>
             </div>
             <div data-node="3461:239" class="abs" style="height:calc(4.847 * var(--u)); left:calc(39 * var(--u)); top:calc(87.36 * var(--u)); width:calc(25.51 * var(--u))">
@@ -691,7 +705,7 @@
           <div data-node="3461:241" class="abs top" style="height:calc(100.714 * var(--u)); left:calc(123.14 * var(--u)); width:calc(112.143 * var(--u))">
             <div data-node="3461:242" class="abs" style="height:calc(81.162 * var(--u)); left:calc(4.61 * var(--u)); top:calc(1.56 * var(--u)); width:calc(102.919 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/flood.webp" alt="" loading="lazy" class="abs" style="height:193.49%; left:-4.57%; top:-61%; width:107.87%">
+                <template data-art><img src="assets/nanwang/flood.webp" alt="" class="abs" style="height:193.49%; left:-4.57%; top:-61%; width:107.87%"></template><noscript><img src="assets/nanwang/flood.webp" alt="" loading="lazy" class="abs" style="height:193.49%; left:-4.57%; top:-61%; width:107.87%"></noscript>
               </div>
             </div>
             <div data-node="3461:243" class="abs" style="height:calc(4.847 * var(--u)); left:calc(42.86 * var(--u)); top:calc(87.14 * var(--u)); width:calc(25.51 * var(--u))">
@@ -701,7 +715,7 @@
           <div data-node="3471:12872" class="abs row col middle top" style="gap:calc(2 * var(--u)); left:calc(246.29 * var(--u)); width:calc(83.046 * var(--u))">
             <div data-node="3461:254" class="rel wide" style="height:calc(85 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/fire.webp" alt="" loading="lazy" class="abs" style="height:150.05%; left:2.73%; top:-27.49%; width:108.57%">
+                <template data-art><img src="assets/nanwang/fire.webp" alt="" class="abs" style="height:150.05%; left:2.73%; top:-27.49%; width:108.57%"></template><noscript><img src="assets/nanwang/fire.webp" alt="" loading="lazy" class="abs" style="height:150.05%; left:2.73%; top:-27.49%; width:108.57%"></noscript>
               </div>
             </div>
             <div data-node="3461:255" class="rel" style="height:calc(4.847 * var(--u)); width:calc(25.51 * var(--u))">
@@ -716,7 +730,7 @@
         <div data-node="3461:249" class="rel" style="height:calc(100.714 * var(--u)); width:calc(112.143 * var(--u))">
           <div data-node="3461:250" class="abs" style="height:calc(76.286 * var(--u)); left:calc(32 * var(--u)); top:calc(6.55 * var(--u)); width:calc(51.594 * var(--u))">
             <div class="abs fill clip">
-              <img src="assets/nanwang/sweat.webp" alt="" loading="lazy" class="abs" style="height:108.61%; left:-23.13%; top:-3.89%; width:146.76%">
+              <template data-art><img src="assets/nanwang/sweat.webp" alt="" class="abs" style="height:108.61%; left:-23.13%; top:-3.89%; width:146.76%"></template><noscript><img src="assets/nanwang/sweat.webp" alt="" loading="lazy" class="abs" style="height:108.61%; left:-23.13%; top:-3.89%; width:146.76%"></noscript>
             </div>
           </div>
           <div data-node="3461:251" class="abs" style="height:calc(4.847 * var(--u)); left:calc(43 * var(--u)); top:calc(88 * var(--u)); width:calc(25.51 * var(--u))">
@@ -727,7 +741,7 @@
           <div data-node="3461:245" class="abs top" style="height:calc(100.714 * var(--u)); left:calc(6.86 * var(--u)); width:calc(112.143 * var(--u))">
             <div data-node="3461:246" class="abs" style="height:calc(81.226 * var(--u)); left:calc(18.38 * var(--u)); top:calc(1.53 * var(--u)); width:calc(75.388 * var(--u))">
               <div class="abs fill clip">
-                <img src="assets/nanwang/umbrella.webp" alt="手撑雨伞的南网小人" loading="lazy" class="abs" style="height:221.19%; left:-44.57%; top:-60.47%; width:168.48%">
+                <template data-art><img src="assets/nanwang/umbrella.webp" alt="手撑雨伞的南网小人" class="abs" style="height:221.19%; left:-44.57%; top:-60.47%; width:168.48%"></template><noscript><img src="assets/nanwang/umbrella.webp" alt="手撑雨伞的南网小人" loading="lazy" class="abs" style="height:221.19%; left:-44.57%; top:-60.47%; width:168.48%"></noscript>
               </div>
             </div>
             <div data-node="3461:247" class="abs" style="height:calc(4.847 * var(--u)); left:calc(39.71 * var(--u)); top:calc(87.14 * var(--u)); width:calc(25.51 * var(--u))">
@@ -761,5 +775,30 @@
     </div>
     <div class="reader-scroll" tabindex="0" aria-label="滚动查看细节"><div class="nanwang"></div></div>
   </dialog>
+<script>
+// Figma panels have their own dimensions, so artwork can load a little ahead of scrolling.
+(() => {
+  const panels = [...document.querySelectorAll('main section')].filter(panel => panel.querySelector('template[data-art]'));
+  function load(panel) {
+    for (const template of panel.querySelectorAll('template[data-art]')) {
+      template.replaceWith(template.content);
+    }
+  }
+  if (!('IntersectionObserver' in window)) return panels.forEach(load);
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      load(entry.target);
+    }
+  }, { rootMargin: '320px 0px' });
+  panels.forEach(panel => observer.observe(panel));
+  window.addEventListener('beforeprint', () => panels.forEach(load));
+  document.addEventListener('click', event => {
+    const panel = event.target.closest('main section');
+    if (panel) load(panel);
+  }, true);
+})();
+</script>
 </body>
 </html>
